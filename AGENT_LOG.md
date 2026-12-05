@@ -179,3 +179,9 @@ This is Codex's review, not a claim of student review or hand-written student te
 - GitHub Actions passed the test, Docker build, coverage, MCP and spec checks.
 - Render served the released editor byte for byte. Public HTTPS health returned 200 with the database reachable. Anonymous events API access returned 401 and the protected page redirected to sign-in.
 - The production sign-in page listed both providers as disabled. The GitHub start route returned the unavailable fallback. No live OAuth callback or Gemini poster request was observed.
+
+## 2026-12-05 — Configure GitHub OAuth and free-tier Gemini
+
+- Registered the Club Events OAuth client under the repository owner's GitHub account and created a dedicated key in the free-tier AI Studio project. Saved provider settings directly in the Render environment.
+- Render redeployed successfully. Public health returned 200 with the database reachable. The GitHub authorization start redirected to the registered callback flow with state and S256 PKCE.
+- A production password member loaded the live events page. Linked-account verification and a live poster suggestion require organizer account setup.

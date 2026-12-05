@@ -10,6 +10,8 @@ How I checked: opened Render and confirmed the live service, opened the health U
 
 On 5 December 2026, the organizer, provider sign-in and poster changes were released in commit `a98c3b9`. How I checked: all four GitHub Actions jobs passed, including the Docker build. Render returned HTTP 200 from `/health` with the database reachable, and the served event editor matched that commit byte for byte. [Release CI](https://github.com/clicmsf/webdev-273223027/actions/runs/47507101438)
 
+The GitHub OAuth client and a dedicated free-tier Gemini key were configured in Render later that day. Render deployed the updated environment successfully. The login page showed the GitHub option, and an existing password member signed in and loaded two upcoming events. [Render deployment](https://dashboard.render.com/web/srv-dc4q30p5efls73aa9nrg/deploys/dep-dc9ujtavcj2c73cts2gg)
+
 ## 2. Environment variables
 
 | Name | Purpose | Where the value comes from | Secret? | Current state |
@@ -18,13 +20,13 @@ On 5 December 2026, the organizer, provider sign-in and poster changes were rele
 | `PORT` | HTTP listener port | Render supplies it; local default is 3000 | No | Supplied by Render |
 | `DB_PATH` | Optional SQLite file for standalone MCP when no database URL is set | Local path; default is `.local/club.db` | No | Not used by the production HTTP server |
 | `SEED_PASSWORD` | Password for the one-time demo-account setup command | Chosen for `npm run setup` | Yes | Setup-only; not required by the running service |
-| `GEMINI_API_KEY` | Enables poster suggestions | Google AI Studio | Yes | Blank in the example. Live suggestions still need a configured key |
+| `GEMINI_API_KEY` | Enables poster suggestions | Google AI Studio | Yes | Dedicated key saved in Render from a free-tier project |
 | `PUBLIC_BASE_URL` | Canonical origin for provider callbacks | Public Render origin | No | The deployed origin is recorded in `course.json` |
-| `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | Enable GitHub sign-in | GitHub OAuth app settings | ID is public, secret is private | Verified with fixtures. The live client is not verified |
+| `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | Enable GitHub sign-in | GitHub OAuth app settings | ID is public, secret is private | Saved in Render. The live authorization redirect was verified |
 | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | Enable Google sign-in | Google Cloud OAuth client settings | ID is public, secret is private | Verified with fixtures. The live client is not verified |
 | `CLUB_SESSION_TOKEN` | Authenticated identity for local stdio MCP tools | A valid Club Events session | Yes | Local MCP only |
 
-How I checked: Compared application and script settings with the blank examples. Earlier deployment records list `DATABASE_URL` and `PUBLIC_BASE_URL` in Render. The local sign-in suite verifies both callback addresses, verified-email linking, and the password fallback with no client configured.
+How I checked: Compared application and script settings with the blank examples. Confirmed the production health response and the GitHub authorization redirect after saving the environment. The local sign-in suite verifies both callback addresses, verified-email linking, and the password fallback with no client configured.
 
 ## 3. What happens when things fail
 
@@ -56,10 +58,10 @@ How I checked: reviewed the broad and sharp searches from the prior session, ins
 
 ## 7. Known gaps, ranked by risk
 
-1. **Live provider sign-in still needs configuration and a real callback.** Either GitHub or Google satisfies the provider requirement. The account-linking and session flows for both passed with fixtures.
-   How I checked: Ran `test/provider-sign-in.test.mjs`, which uses fixture token and identity responses. The updated Render login page reported both providers disabled, and starting GitHub sign-in redirected to the sign-in page with an unavailable status.
-2. **The real model call remains unverified.** Live poster suggestions need a Gemini key and a run with a test poster. The editor supports manual entry while the key is absent.
-   How I checked: Ran the fake-client and browser tests with provider output, no key, failure and timeout; no real user image was sent.
+1. **Live GitHub sign-in still needs a linked-account callback.** The GitHub client is configured. Linking requires a local account with the same verified email as GitHub.
+   How I checked: The live login showed the GitHub button. Starting sign-in returned an HTTPS redirect to GitHub with the registered callback, state, S256 PKCE, and a secure flow cookie. The local suite verified linking and same-account sessions with provider fixtures.
+2. **The real model call remains unverified.** The dedicated Gemini key is saved in Render. End-to-end verification requires signing into Club Events as an organizer and submitting a test poster.
+   How I checked: Verified the key's free-tier project in AI Studio and the completed redeploy in Render. The fake-client and browser tests cover model output, missing keys, provider failure and timeout.
 3. **Live second-account and UI evidence need a retest on the updated deployment.** The ownership rules, keyboard flow, screen states and network waterfall were checked locally. The previous deploy's live failure responses, rollback and persistence observations remain recorded above.
    How I checked: Exercised ownership in isolated HTTP tests, UI behavior in Chromium, and public health over HTTPS. The new deployment returned 401 to an unsigned-in events API request and redirected the protected events page to sign-in. Authenticated browser flows on this revision still need live evidence.
 
