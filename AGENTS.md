@@ -3,14 +3,14 @@
 Read this file at the start of every session. See `SPEC.md` for the project contract.
 
 ## Project
-Club Events helps students view upcoming student-club activities and, later, register for places. Slice 2 adds reservations, owner-only cancellation, shared-service MCP tools and poster drafts.
+Club Events lets members browse club events and reserve places. Organizers manage their own events and can draft details from a poster. Members can link a GitHub or Google identity to an existing password account.
 
 ## Commands
 - Install: `npm install`
 - Run: `npm start` (visit the forwarded port 3000)
 - Test: `npm test`
 - Migrate: `npm run migrate` (applies pending Postgres migrations to `DATABASE_URL`)
-- Browser verification: `node --test browser-tests/ui.test.browser.mjs` (optional Playwright installation required; separate temporary profile)
+- Browser verification: `node --test browser-tests/ui.test.browser.mjs` (Playwright and axe-core required; separate temporary profile)
 - Self-check: `node checks/ex3.mjs`
 - Coverage: the existing CI commands enforce 100% service lines/functions/branches and 80% overall lines; no threshold changes.
 - MCP server: `npm run --silent mcp` (retains lecture tools and adds three project tools; project identity comes from CLUB_SESSION_TOKEN, validated through the session service)
@@ -18,7 +18,7 @@ Club Events helps students view upcoming student-club activities and, later, reg
 ## Conventions
 - HTTP routing lives in `src/routes/`, business logic in `src/services/`, and database access with SQL only in `src/data/`.
 - The UI lives in `public/`; use 401 for API authorization errors, 302 for protected HTML pages, and JSON for API responses.
-- Exercise 3 implements registrations and poster drafts; Google OAuth and organizer event CRUD remain deferred.
+- Keep authorization and poster output validation in their services. Live client settings belong in the provider and Render dashboards.
 
 ## Layers
 - HTTP route handler: `src/routes/http.mjs`
@@ -27,7 +27,7 @@ Club Events helps students view upcoming student-club activities and, later, reg
 - MCP tools: `mcp-server/` (Exercise 1) now; future project tools call the same service functions as HTTP.
 
 ## The model feature
-- The planned provider is Gemini 2.5 Flash, and the future single call site will be `src/services/poster.mjs`.
+- The Gemini 3.5 Flash-Lite call is in `src/services/poster.mjs`.
 - Read `GEMINI_API_KEY` only from the environment. No key means a manual-entry fallback.
 - Time out external calls and provide a manual-entry fallback without saving guesses.
 - Test model behavior using a fake client rather than a real API. Only send an image when an organizer explicitly requests suggestions; never send account data.

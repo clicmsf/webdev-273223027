@@ -1,0 +1,42 @@
+{
+  "requests": 7,
+  "finishMs": 787,
+  "layoutShifts": 0.034721875779496134,
+  "timeline": [
+    {
+      "path": "/events",
+      "startMs": 0,
+      "endMs": 209
+    },
+    {
+      "path": "/styles.css",
+      "startMs": 227,
+      "endMs": 412
+    },
+    {
+      "path": "/events-client.mjs",
+      "startMs": 228,
+      "endMs": 426
+    },
+    {
+      "path": "/event-editor.mjs",
+      "startMs": 428,
+      "endMs": 614
+    },
+    {
+      "path": "/api/events",
+      "startMs": 616,
+      "endMs": 771
+    },
+    {
+      "path": "/api/registrations",
+      "startMs": 617,
+      "endMs": 779
+    },
+    {
+      "path": "/api/me",
+      "startMs": 617,
+      "endMs": 787
+    }
+  ]
+}

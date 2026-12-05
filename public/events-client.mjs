@@ -1,7 +1,24 @@
+import { createEventEditor } from './event-editor.mjs';
+
 const list=document.querySelector('#events');
 const message=document.querySelector('#message');
 const errorBox=document.querySelector('#error');
 const refresh=document.querySelector('#retry');
+const providerResult = new URLSearchParams(location.search).get('provider');
+if (providerResult) {
+ const messages = new Map([
+  ['linked', 'Account linked. You can now use it to sign in.'],
+  ['different-email', 'The verified provider email must match your Club Events email.'],
+  ['unverified', 'Your provider did not confirm a verified email for this account.'],
+  ['already-linked', 'An account is already linked for this provider.'],
+  ['unavailable', 'Provider sign-in is unavailable. Your password sign-in still works.'],
+  ['cancelled', 'Account linking was cancelled.'],
+ ]);
+ const status = document.querySelector('#provider-message');
+ status.textContent = messages.get(providerResult) || 'Account linking expired or could not be verified. Start again.';
+ status.hidden = false;
+ history.replaceState(null, '', location.pathname);
+}
 // Server snapshots belong to this screen; only the signed-in member's registrations arrive.
 const state={events:[],registrations:[],busy:false};
 async function request(path,options={}) {
@@ -26,6 +43,7 @@ function render() {
   const article=document.createElement('article');article.className='event';
   const date=document.createElement('p');date.className='date';date.textContent=new Date(event.date).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'});
   const title=document.createElement('h2');title.textContent=event.title;
+  const details=document.createElement('p');details.textContent=[event.club,event.location].filter(Boolean).join(' · ');
   const available=document.createElement('p');available.className='places';available.textContent=`${event.free_places} places available`;
   const reservation=state.registrations.find(r=>r.event_id===event.id);
   const button=document.createElement('button');button.type='button';
@@ -39,9 +57,13 @@ function render() {
    try {
     await request(reservation?`/api/registrations/${reservation.id}`:'/api/registrations',reservation?{method:'DELETE'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId:event.id})});
     await load(reservation?'Reservation cancelled. Your place is available again.':'Your place is reserved.');
+    list.querySelector(`article[data-event-id="${event.id}"] button`)?.focus();
    } catch(error) {message.textContent='Your request could not be completed. Refresh to see current availability.';showError(error);busy(false);}
   });
-  article.append(date,title,available,button);list.append(article);
+  article.dataset.eventId=event.id;
+  article.append(date,title,details,available,button);
+  if(event.can_manage) editor.addControls(article,event);
+  list.append(article);
  }
 }
 async function load(success='') {
@@ -61,16 +83,5 @@ document.querySelector('#logout').addEventListener('click',async()=>{
  try {await request('/api/logout',{method:'POST'});window.location.assign('/login');}
  catch(error){showError(error);}
 });
-document.querySelector('#poster-form').addEventListener('submit',async event=>{
- event.preventDefault(); const form=event.currentTarget; const output=document.querySelector('#poster-message');const file=document.querySelector('#poster-image').files[0];
- if(file && (file.size>2*1024*1024 || !['image/png','image/jpeg','image/webp'].includes(file.type))) {output.textContent='Choose a PNG, JPEG or WebP image up to 2 MB.';return;}
- form.querySelector('button').disabled=true;output.textContent='Reading poster...';
- try {
-  const image=file?await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(file);}):'';
-  const result=await request('/api/poster-suggestions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image,mimeType:file?.type})});
-  output.textContent=result.message;
-  for(const field of ['title','date','location']) document.querySelector(`#draft-${field}`).value=result.suggestion?.[field] || '';
- } catch(error){output.textContent=error.message;}
- finally {form.querySelector('button').disabled=false;}
-});
+const editor=createEventEditor({request,load});
 load();

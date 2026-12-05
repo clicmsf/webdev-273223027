@@ -1,5 +1,33 @@
 # Web Development course · your workspace
 
+## Run Club Events
+
+Use Node.js 22 and `npm ci`. Set `DATABASE_URL` privately to a PostgreSQL connection. Run `npm run migrate` to prepare the database and `npm start` to open the app on port 3000. The app also applies pending numbered migrations as it begins serving traffic. Its health check returns 503 while the database cannot be reached. Existing events, accounts and reservations are preserved by the event-management migration.
+
+To add a local account, set `SEED_PASSWORD` in your private environment and run `npm run setup -- member@example.test member` or `npm run setup -- organizer@example.test organizer`. Existing accounts keep their password and role. Use the actual verified provider email instead of an example address for a linking demonstration.
+
+For provider sign-in, set `PUBLIC_BASE_URL` to `https://webdev-273223027.onrender.com` and configure either of these web OAuth clients in Render.
+
+| Provider | Render environment variables | Registered callback URL |
+|---|---|---|
+| GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `https://webdev-273223027.onrender.com/api/auth/github/callback` |
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `https://webdev-273223027.onrender.com/api/auth/google/callback` |
+
+Sign in with the local password first, choose the account to link on the events page and approve the provider's request. The verified email must match the existing Club Events account. GitHub uses the primary verified address. After signing out, the provider button opens the same account. See [GitHub's OAuth app guide](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps) or [Google's server-flow guide](https://developers.google.com/identity/openid-connect/openid-connect).
+
+For live poster suggestions, set `GEMINI_API_KEY` in Render. The editor works with manual entry while the key is absent. See [the UI checklist](docs/UI.md) for the automated evidence.
+
+Run `npm test` and `npm run coverage`. Set `TEST_DATABASE_URL` to a disposable database when running the PostgreSQL migration test. For the browser suite, make Playwright and `@axe-core/playwright` available, optionally via `BROWSER_TOOLS_PATH`, and run `node --test browser-tests/ui.test.browser.mjs`. Set `CHROME_PATH` to use an existing Chrome installation, and `UI_EVIDENCE_DIR` to choose where captures are stored.
+
+## Exercises 1–4 checklist
+
+| Exercise | Checked in the repository | Remaining course evidence |
+|---|---|---|
+| 1 · MCP | Handshake, both lecture tools, error handling, recovery, start command, protocol transcript and self-check. | Record the real Gemini session and description experiment in the Codespace, including the tool choice and usage. Show the course assistant. |
+| 2 · Spec and first slice | Project scope, spec, environment template, database-backed sign-in and protected event list, and spec-versus-result note. | Demonstrate the first slice in the Codespace and review the criteria with the course assistant. |
+| 3 · Complete feature | Reservation rules, PostgreSQL migrations, owner checks, shared services for HTTP and MCP, model fallback and validation, UI states, test coverage and traceability. | Walk through your plan, two-account check, diff, and architecture in your own words for the course assistant. |
+| 4 · Deployment and readiness | Existing public deployment health, Dockerfile, CI gates, UI evidence, both provider implementations, model behavior and fallback, and nine-section readiness report. | Verify this revision on Render, complete one live provider callback and model call, and collect the authenticated deployment evidence listed in the [readiness report](READINESS.md). Show the course assistant. |
+
 This repository is your workspace for the whole course: Exercise 1 in `mcp-server/`, and your project (Exercises 2–5) in the rest of it. Everything runs in your browser through GitHub Codespaces, so nothing needs to be installed on your laptop.
 
 By the end you hand in one working application: a backend and a frontend over a real database, sign-in with a password **and** with a provider, a feature that uses a model, your own MCP server over the same data, a UI that holds up on a phone and a keyboard, and tests that trace to the criteria in your spec. The full target is on the course site under **Resources → The course project**, and the questions you will be asked about it are under **Resources → The defence**. Read both before you start Exercise 2.

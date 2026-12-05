@@ -1,12 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Upcoming events | Club Events</title><link rel="stylesheet" href="/styles.css"></head>
-<body><main class="shell"><nav class="topbar"><div><span class="eyebrow">INFORMATICS CLUB</span><h1>Upcoming events</h1></div><button id="logout" class="secondary" type="button">Sign out</button></nav>
+<body data-google="disabled" data-github="disabled"><main class="shell"><header class="topbar"><div><span class="eyebrow">INFORMATICS CLUB</span><h1>Upcoming events</h1></div><button id="logout" class="secondary" type="button">Sign out</button></header>
 <p class="subtitle">Meet your club. Find an event and reserve your place.</p>
 <p id="message" class="message" role="status">Loading events...</p>
 <p id="error" class="error" role="alert" hidden></p><button id="retry" class="secondary" type="button">Refresh events</button>
 <section id="events" class="grid" aria-label="Upcoming club events" aria-busy="true"></section>
-<section id="poster-panel" class="panel" hidden><h2>Read an event poster</h2>
-<p>Choose a poster to draft event details. With a configured model key, the image is sent to Google Gemini. Review every field. This preview does not create an event.</p>
+<section id="poster-panel" class="panel" hidden><h2 id="editor-title">Publish an event</h2>
+<p>Fill in the details yourself or ask for a draft from a poster. Choosing “Suggest event details” sends the selected image to Google Gemini when configured.</p>
 <form id="poster-form"><label for="poster-image">Poster image (PNG, JPEG or WebP, up to 2 MB)</label><input id="poster-image" type="file" accept="image/png,image/jpeg,image/webp"><button>Suggest event details</button></form>
-<p id="poster-message" role="status"></p><label for="draft-title">Title</label><input id="draft-title" maxlength="160"><label for="draft-date">Date (UTC)</label><input id="draft-date" type="text" placeholder="YYYY-MM-DDTHH:mm:ss.sssZ"><label for="draft-location">Location</label><input id="draft-location" list="venues"><datalist id="venues"><option value="TU Sofia, Building 1"><option value="TU Sofia, Library"><option value="Online"></datalist></section>
+<p id="poster-message" role="status"></p>
+<form id="event-form">
+  <label for="draft-title">Title</label><input id="draft-title" maxlength="160" required>
+  <label for="draft-date">Date and time (your local time)</label><input id="draft-date" type="datetime-local" step="1" required>
+  <label for="draft-location">Location</label><input id="draft-location" list="venues" maxlength="160" required>
+  <datalist id="venues"><option value="TU Sofia, Building 1"><option value="TU Sofia, Library"><option value="Online"></datalist>
+  <label for="draft-capacity">Number of places</label><input id="draft-capacity" type="number" min="1" max="10000" required>
+  <button id="save-event" type="submit">Publish event</button>
+  <button id="cancel-edit" class="secondary" type="button" hidden>Cancel editing</button>
+  <p id="editor-message" class="message" role="status"></p>
+</form></section>
+<section class="panel provider-options">
+  <h2>Sign-in settings</h2>
+  <form class="google-option" action="/api/auth/google/link" method="post"><button class="secondary">Link Google account</button></form>
+  <form class="github-option" action="/api/auth/github/link" method="post"><button class="secondary">Link GitHub account</button></form>
+  <p>Use a verified provider email that matches your Club Events account.</p>
+  <p id="provider-message" role="status" hidden></p>
+</section>
 <footer>Club Events - Your reservations stay with your account.</footer></main><script src="/events-client.mjs" type="module"></script></body></html>

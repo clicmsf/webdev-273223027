@@ -8,6 +8,10 @@ const digest = (token) => createHash('sha256').update(token).digest('hex');
 export async function authenticate(db, email, password) {
   const user = await findUserByEmail(db, String(email || '').trim().toLowerCase());
   if (!user || typeof password !== 'string' || !verifyPassword(password, user.password_hash)) return null;
+  return startSession(db, user);
+}
+
+export async function startSession(db, user) {
   const token = randomBytes(32).toString('hex');
   await storeSession(db, digest(token), user.id, Date.now() + MAX_AGE_SECONDS * 1000);
   return { token, user: { id: user.id, email: user.email, role: user.role } };

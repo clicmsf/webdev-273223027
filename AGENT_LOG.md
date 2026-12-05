@@ -163,3 +163,12 @@ This is Codex's review, not a claim of student review or hand-written student te
 - Usage statistics for this continuation are unavailable; no token or cost values were invented.
 
 - Ran the two required live write-route checks from the Codespace: malformed JSON to `POST /api/registrations` returned HTTP 400 with the readable JSON-body error; a syntactically valid anonymous reservation request returned HTTP 401. No registration was created by the anonymous request because the route returned before calling the reservation service. Render's environment variable names were inspected without reading values: `DATABASE_URL` and `PUBLIC_BASE_URL` are present.
+
+## 2026-12-05 — Exercise 1–4 gap audit and implementation
+
+- Goal: compare the existing Club Events project with the four course briefs, close repository gaps, and verify the model feature.
+- Baseline: Exercises 1, 2 and 3 passed their structural checks. The existing Render release answered public health over HTTPS. The public friend project was checked for course context.
+- Changes: implemented owner-only event management and attendee views, preserving existing records with new numbered migrations. Added verified-account linking and ordinary-session sign-in through either GitHub or Google. Updated the poster adapter to Gemini 3.5 Flash-Lite and tested the draft-to-publication flow.
+- Checkpoints: ran HTTP and service tests, upgraded a disposable PostgreSQL schema seeded with legacy data, kept the existing coverage gates, and exercised keyboard, responsive, contrast, model and network behavior in isolated Chromium.
+- Deployment claims: the existing deployed version answered health, but that result did not verify the new local revision. The production provider sign-in, model call and authenticated checks remain to be verified.
+- Exercise 1's real Gemini selection experiment still needs a real session transcript and stats. No teaching-assistant acceptance or student demonstration is claimed. This session did not send a poster to an external provider.

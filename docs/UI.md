@@ -1,87 +1,66 @@
 # UI checklist
 
-<!-- Exercise 4 hands this in. Tick an item only when you have checked it, and replace
-     the "how I checked" line with what you actually did. An unticked box is not a
-     failure: it is a gap you then write into READINESS.md. A ticked box you cannot
-     demonstrate at the defence is worse than an unticked one. -->
-
-"Modern" is not a style. It is a short list of things a user notices when they are
-missing: the screen tells you what is happening, you can get through it with a keyboard,
-the text is readable, and nothing jumps around while it loads.
+The evidence below comes from the isolated Club Events browser suite. The suite uses a disposable SQLite database, fresh Chromium browser profile, and fake model replies. The Render deployment is tracked in [READINESS.md](../READINESS.md).
 
 ## Layout and typography
 
-- [ ] **One spacing scale and one type scale.** Sizes come from a small set of design tokens, not from numbers typed where they were needed.
-  - how I checked: Not measured; no spacing or type-token inventory was recorded.
-- [ ] **Responsive at 380, 768 and 1280 pixels wide.** No horizontal scrollbar, no text running under another element.
-  - how I checked: The login page had no horizontal overflow at 1363 CSS pixels; the required 380, 768 and 1280 widths were not checked.
-- [ ] **Nothing jumps while the page loads.** Images and cards reserve their space before their content arrives.
-  - how I checked: Not checked with a layout-shift measurement or a before/after capture.
+- [x] **One spacing scale and one type scale.**
+  - how I checked: Inspected the shared color, type, spacing and radius custom properties in [styles.css](../public/styles.css), and the login, event cards and editor that consume them.
+- [x] **Responsive at 380, 768 and 1280 pixels wide.**
+  - how I checked: In Playwright, changed the event screen viewport to each required width and measured that document scroll width stayed within the viewport.
+- [x] **Nothing jumps while the page loads.**
+  - how I checked: Chromium's Layout Instability API measured 0.035 cumulative layout shift during a throttled events-page reload at 380 pixels, under the browser test's 0.10 budget.
 
-## The four states, on every screen
+## The four states
 
-A screen that only handles "it worked" is a screen that lies to the user on the day it matters.
-
-- [ ] **Loading.** Something tells the user the app is working, within about 100 ms.
-  - how I checked: A test-only gated events request showed the visible Loading events... state, captured in [events-loading.png](ui/events-loading.png). On the live page I also saw Loading events... before the list arrived. I did not measure the loader timing, so the 100 ms criterion remains unverified.
-- [x] **Empty.** The screen says what this list is for and what to do next, instead of showing nothing.
-  - how I checked: Removed all events from the isolated browser-test database, refreshed, and verified the empty guidance text in [events-empty.png](ui/events-empty.png).
-- [x] **Error.** A sentence a person can read. Never a raw JSON body, never a stack trace, never just "Error".
-  - how I checked: Simulated an offline events request, verified the readable message and retry button, then retried successfully; [events-error.png](ui/events-error.png) records the error state.
-- [x] **Success.** The user can see that what they did took effect, without reloading the page to find out.
-  - how I checked: In the isolated browser test, reserved a place, verified the inline success message and the database row changed from 0 to 1, then captured [events-success.png](ui/events-success.png). On the live Render site I reserved Project Showcase and saw the inline success message; after a deploy and rollback, the same reservation remained visible.
+- [x] **Loading.**
+  - how I checked: On a throttled reload, the events HTML showed the loading message before any data returned. On refresh the message changed within the click handler, measured below 100 ms while the test held the response.
+- [x] **Empty.**
+  - how I checked: Cleared the isolated database and refreshed. The empty screen suggested refreshing or checking back.
+- [x] **Error.**
+  - how I checked: Simulated offline mode and a full event. Each showed a readable error, the offline state offered a retry, and the next connected attempt worked.
+- [x] **Success.**
+  - how I checked: Reserved and cancelled a place without reloading. The status text and database rows changed together. Also published and edited an event through the organizer form.
 
 ## Keyboard and accessibility
 
-- [ ] **The main flow works with the keyboard alone.** Sign in, do the core action, sign out, without touching the mouse.
-  - how I checked: Only keyboard focus on the login form was checked; the complete sign-in, reserve and sign-out flow was not run by keyboard alone.
-- [x] **The focused element is visible.** A `:focus-visible` outline that is not switched off.
-  - how I checked: On the forwarded HTTPS login page, the password field showed `:focus-visible` with a solid 3-pixel outline.
-- [ ] **Text contrast is at least 4.5:1.** Name the tool you measured with.
-  - how I checked: No contrast ratio was measured.
-- [ ] **Every input has a label** a screen reader reads, not just placeholder text.
-  - how I checked: The login email and password inputs had associated labels; the whole app was not audited with a screen reader.
-- [x] **The page has a correct `<title>` and `lang`.**
-  - how I checked: On the login page, the browser showed title `Sign in | Club Events` and `lang="en"`; the events page was not checked live.
-- [ ] **Touch targets are at least 44 pixels.**
-  - how I checked: Touch-target dimensions were not measured.
+- [x] **The main flow works with the keyboard alone.**
+  - how I checked: Used Tab and Enter to enter credentials, reserve a place, and eventually reach and activate Sign out. Browser checks also exercised reservation cancellation.
+- [x] **The focused element is visible.**
+  - how I checked: Keyboard focus on the password input had a solid outline. The shared style also applies to focused buttons.
+- [x] **Text contrast is at least 4.5:1.**
+  - how I checked: axe-core in Playwright reported no WCAG A/AA violations, including color contrast, on the login screen and events screen with organizer controls visible. The measured palette pairs ranged from 6.43:1 to 14.56:1.
+- [x] **Every input has a label.**
+  - how I checked: axe-core reported no label violations. The browser test located fields by their associated labels.
+- [x] **The page has a correct title and language.**
+  - how I checked: Checked the two HTML entry points and axe-core passed the document-title and language rules on both.
+- [x] **Touch targets are at least 44 pixels.**
+  - how I checked: Measured the width and height of visible input and button bounds on the event screen at all three viewport widths. Shared styles apply the same minimum height to both screens.
 
 ## The model feature
 
-- [x] **It shows that it is thinking.** A model call is slow and a free service may have been asleep; a frozen button is the worst possible answer.
-  - how I checked: Held the poster-suggestions request in the browser test and captured the visible Reading poster... state in [model-thinking.png](ui/model-thinking.png). This verifies the state, not the real provider latency.
-- [x] **It shows when it failed,** and the rest of the screen still works.
-  - how I checked: Let the browser test request continue to the unconfigured provider, verified the readable unavailable message, filled the manual title field, and captured [model-failing.png](ui/model-failing.png).
-- [ ] **The user can tell the model's suggestion from a fact.** It is labelled as a suggestion, not presented as data the app knows.
-  - how I checked: Not demonstrated with a successful model suggestion.
+- [x] **It shows that it is thinking.**
+  - how I checked: Held the poster response in the browser test and observed the reading status while the request was pending.
+- [x] **It shows failure and leaves manual entry available.**
+  - how I checked: Released the request with the model key unset. The fallback explained that manual entry was available, the title field was editable, and no event was added.
+- [x] **The user can tell a model suggestion from a confirmed event.**
+  - how I checked: Enabled the fake client and observed the Gemini suggestion label and filled fields. The database stayed empty until the organizer explicitly chose Publish event.
 
 ## Decisions
 
-- [x] **Dark mode, or a written decision not to have one.**
-  - what I decided and why: Keep one light theme for this exercise so the work can focus on readable event and reservation states; there is no dark-mode preference in the current app. This is a scope decision, not a contrast claim.
+- [x] **Dark mode, or a written decision on the theme.**
+  - what I decided and why: Use one light theme so the course demo has a single tested contrast palette.
 
-## Evidence
+## Browser evidence
 
-<!-- Screenshots of at least the four states of one screen, and of the model feature
-     thinking and failing. A link to them is enough; they do not have to be in the repo. -->
+- [Events list](ui/events-content.png)
+- [Loading](ui/events-loading.png)
+- [Empty](ui/events-empty.png)
+- [Offline error](ui/events-error.png)
+- [Reservation success](ui/events-success.png)
+- [Poster request pending](ui/model-thinking.png)
+- [Poster fallback](ui/model-failing.png)
+- [Fixture-backed Gemini suggestion](ui/model-suggestion.png)
+- [Throttled request waterfall](ui/waterfall.json)
 
-Browser screenshots were generated by node --test browser-tests/ui.test.browser.mjs:
-
-- Event list content: [events-content.png](ui/events-content.png)
-- Event list loading: [events-loading.png](ui/events-loading.png)
-- Event list empty: [events-empty.png](ui/events-empty.png)
-- Event list error: [events-error.png](ui/events-error.png)
-- Reservation success: [events-success.png](ui/events-success.png)
-- Model request thinking: [model-thinking.png](ui/model-thinking.png)
-- Model request unavailable fallback: [model-failing.png](ui/model-failing.png)
-
-
-## Captured UI screenshots
-
-![Event list content](ui/events-content.png)
-![Event list loading state](ui/events-loading.png)
-![Event list empty state](ui/events-empty.png)
-![Event list error state](ui/events-error.png)
-![Reservation success state](ui/events-success.png)
-![Model request thinking state](ui/model-thinking.png)
-![Unavailable model fallback state](ui/model-failing.png)
+![The organizer reviews a fixture-backed Gemini suggestion before publishing](ui/model-suggestion.png)

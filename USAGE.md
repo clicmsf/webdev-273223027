@@ -3,6 +3,7 @@
 | Date | Tool | Input tokens | Output tokens | Credits (if no tokens) | List-price cost |
 |---|---|---|---|---|---|
 | 2026-10-27 | Assisted offline workflow (CLI unavailable) | Not recorded | Not recorded | N/A | N/A |
+| 2026-12-05 | Codex Exercises 1–4 audit and implementation | Unavailable | Unavailable | N/A | Unavailable |
 
 | 2026-11-10 | Codex autonomous Exercise 3 session | Unavailable | Unavailable | N/A | Unavailable |
 

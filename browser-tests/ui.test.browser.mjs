@@ -1,28 +1,89 @@
-// Optional browser checks: node --test browser-tests/ui.test.browser.mjs (requires Playwright).
+// Browser verification with Playwright, Chrome/Chromium, and axe-core.
 // Uses a new temporary browser profile; never connects to the user's live Chrome.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { suggestPoster } from '../src/services/poster.mjs';
 import { openDatabase, upsertDemoUser } from '../src/data/db.mjs';
 import { createApp } from '../src/routes/http.mjs';
 
+const browserRequire = process.env.BROWSER_TOOLS_PATH
+  ? createRequire(resolve(process.env.BROWSER_TOOLS_PATH, 'package.json'))
+  : createRequire(import.meta.url);
+const { chromium } = browserRequire('playwright');
+const { AxeBuilder } = browserRequire('@axe-core/playwright');
+
 test('AC-15 AC-2 AC-4 AC-7 browser loading, success, empty, offline retry and manual draft',async t=>{
- delete process.env.GEMINI_API_KEY;
  const db=openDatabase(':memory:');await upsertDemoUser(db,'test-only-password');
- const server=createApp(db);await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ let fakeModel = false;
+ const suggestion = { title:'Club open house', date:new Date(Date.now()+604800000).toISOString(), location:'Online' };
+ const server=createApp(db,{google:null,poster:(user, payload)=>suggestPoster(user,payload,{
+  key: fakeModel ? 'fixture-key' : '', client: async () => suggestion,
+ })});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
  let releaseModel;
- const browser=await chromium.launch({headless:true});
- const context=await browser.newContext({viewport:{width:390,height:844}});const page=await context.newPage();
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
+ const context=await browser.newContext({viewport:{width:380,height:844}});const page=await context.newPage();
  t.after(async()=>{releaseModel?.();await browser.close();await new Promise(r=>server.close(r));db.close();});
  const base=`http://127.0.0.1:${server.address().port}`;
- mkdirSync('docs/ui',{recursive:true});
+ const evidence=process.env.UI_EVIDENCE_DIR || '.local/ui-evidence';
+ mkdirSync(evidence,{recursive:true});
+ const capture=(name)=>page.screenshot({path:resolve(evidence,`${name}.png`),fullPage:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(base+'/login');await page.locator('#password').fill('test-only-password');
- await page.getByRole('button',{name:'Sign in',exact:true}).click();await page.waitForURL('**/events');
+ await page.goto(base+'/login');
+ await page.keyboard.press('Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'email');
+ await page.keyboard.type('student@example.test');
+ await page.keyboard.press('Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'password');
+ assert.equal(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'solid');
+ await page.keyboard.type('test-only-password');
+ assert.deepEqual((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations.map(({id})=>id),[]);
+ await page.keyboard.press('Enter');await page.waitForURL('**/events');
  await page.getByRole('button',{name:'Reserve a place: Web Development Workshop',exact:true}).waitFor();
  assert.equal(await page.locator('.event').count(),3);
- await page.screenshot({path:'docs/ui/events-content.png',fullPage:true});
+ const network=await context.newCDPSession(page);
+ const requests=new Map();
+ const onRequest=({requestId,request,timestamp})=>{
+  if(request.url.startsWith(base)) requests.set(requestId,{path:new URL(request.url).pathname,start:timestamp});
+ };
+ network.on('Network.requestWillBeSent',onRequest);
+ network.on('Network.loadingFinished',({requestId,timestamp})=>{
+  if(requests.has(requestId)) requests.get(requestId).end=timestamp;
+ });
+ await page.addInitScript(()=>{
+  window.layoutShifts=[];
+  new PerformanceObserver(list=>{
+   window.layoutShifts.push(...list.getEntries().filter(entry=>!entry.hadRecentInput).map(entry=>entry.value));
+  }).observe({type:'layout-shift',buffered:true});
+ });
+ await network.send('Network.enable');
+ await network.send('Network.setCacheDisabled',{cacheDisabled:true});
+ await network.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750});
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByText('Loading events...',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Reserve a place: Web Development Workshop',exact:true}).waitFor();
+ await page.waitForLoadState('networkidle');
+ const entries=[...requests.values()].filter(entry=>entry.end);
+ const start=Math.min(...entries.map(entry=>entry.start));
+ const finish=Math.max(...entries.map(entry=>entry.end));
+ const timeline=entries.map(entry=>({path:entry.path,startMs:Math.round((entry.start-start)*1000),endMs:Math.round((entry.end-start)*1000)}));
+ const shifts=await page.evaluate(()=>window.layoutShifts.reduce((sum,value)=>sum+value,0));
+ assert.ok(shifts<=0.1);
+ assert.ok(timeline.filter(entry=>entry.path.startsWith('/api/')).every(entry=>entry.startMs>=timeline.find(row=>row.path==='/events-client.mjs').endMs));
+ writeFileSync(resolve(evidence,'waterfall.json'),JSON.stringify({requests:entries.length,finishMs:Math.round((finish-start)*1000),layoutShifts:shifts,timeline},null,2)+'\n');
+ await network.detach();
+ for (const width of [380,768,1280]) {
+  await page.setViewportSize({width,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  assert.ok(await page.locator('button:visible, input:visible').evaluateAll(elements=>elements.every(element=>{
+   const {height,width}=element.getBoundingClientRect();return height>=44 && width>=44;
+  })));
+ }
+ await page.setViewportSize({width:380,height:844});
+ await capture('events-content');
  await page.route('**/api/registrations',async route=>{
   if(route.request().method()==='POST') await route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'EventFull',message:'This event is full'})});
   else await route.continue();
@@ -33,28 +94,34 @@ test('AC-15 AC-2 AC-4 AC-7 browser loading, success, empty, offline retry and ma
  await page.unrouteAll({behavior:'wait'});
  await page.getByRole('button',{name:'Try again',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#events').getAttribute('aria-busy')==='false');
- await page.getByRole('button',{name:'Reserve a place: Web Development Workshop',exact:true}).click();
+ await page.keyboard.press('Tab');
+ assert.match(await page.evaluate(()=>document.activeElement.getAttribute('aria-label')),/^Reserve a place: Web Development Workshop$/);
+ await page.keyboard.press('Enter');
  await page.getByText('Your place is reserved',{exact:true}).waitFor();
  assert.equal(db.prepare('SELECT count(*) AS n FROM registrations').get().n,1);
- await page.screenshot({path:'docs/ui/events-success.png',fullPage:true});
- mkdirSync('.local',{recursive:true});await page.screenshot({path:'.local/exercise3-reservation-mobile.png',fullPage:true});
+ await capture('events-success');
  await page.getByRole('button',{name:'Cancel reservation: Web Development Workshop',exact:true}).click();
  await page.getByText('Reservation cancelled. Your place is available again.',{exact:true}).waitFor();
  assert.equal(db.prepare('SELECT count(*) AS n FROM registrations').get().n,0);
  let release;const gate=new Promise(r=>release=r);
  await page.route('**/api/events',async route=>{await gate;await route.continue();});
- await page.getByRole('button',{name:'Refresh events',exact:true}).click();
- await page.getByText('Loading events...',{exact:true}).waitFor();assert.equal(await page.locator('#events').getAttribute('aria-busy'),'true');
- await page.screenshot({path:'docs/ui/events-loading.png',fullPage:true});
+ const loader=await page.evaluate(()=>{
+  const start=performance.now();document.querySelector('#retry').click();
+  return {elapsed:performance.now()-start,text:document.querySelector('#message').textContent};
+ });
+ assert.equal(loader.text,'Loading events...');
+ assert.ok(loader.elapsed<100);
+ assert.equal(await page.locator('#events').getAttribute('aria-busy'),'true');
+ await capture('events-loading');
  release();await page.waitForFunction(()=>document.querySelector('#events').getAttribute('aria-busy')==='false');await page.unrouteAll({behavior:'wait'});
  db.prepare('DELETE FROM events').run();
  await page.getByRole('button',{name:'Refresh events',exact:true}).click();
  await page.getByText('No upcoming events yet. Check back soon or refresh to look for new activities.',{exact:true}).waitFor();
- await page.screenshot({path:'docs/ui/events-empty.png',fullPage:true});
+ await capture('events-empty');
  assert.equal(await page.locator('.event').count(),0);
  await context.setOffline(true);await page.getByRole('button',{name:'Refresh events',exact:true}).click();
  await page.getByText('Could not reach the server. Check your connection and try again.',{exact:true}).waitFor();
- await page.screenshot({path:'docs/ui/events-error.png',fullPage:true});
+ await capture('events-error');
  await context.setOffline(false);await page.getByRole('button',{name:'Try again',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('#events').getAttribute('aria-busy')==='false');
  db.prepare("UPDATE users SET role='organizer' WHERE id=1").run();
@@ -64,15 +131,34 @@ test('AC-15 AC-2 AC-4 AC-7 browser loading, success, empty, offline retry and ma
  await page.route('**/api/poster-suggestions',async route=>{await modelGate;await route.continue();});
  await page.getByRole('button',{name:'Suggest event details',exact:true}).click();
  await page.getByText('Reading poster...',{exact:true}).waitFor();
- await page.screenshot({path:'docs/ui/model-thinking.png',fullPage:true});
+ await capture('model-thinking');
  releaseModel();
  await page.waitForResponse(response=>response.url().endsWith('/api/poster-suggestions'));
  await page.unroute('**/api/poster-suggestions');
  await page.getByText('Automatic suggestions unavailable; enter event details manually',{exact:true}).waitFor();
- await page.screenshot({path:'docs/ui/model-failing.png',fullPage:true});
+ await capture('model-failing');
  await page.locator('#draft-title').fill('Manual event');assert.equal(await page.locator('#draft-title').inputValue(),'Manual event');
  assert.equal(db.prepare('SELECT count(*) AS n FROM events').get().n,0);
+ fakeModel=true;
+ await page.getByRole('button',{name:'Suggest event details',exact:true}).click();
+ await page.getByText('Gemini suggestion. Review the title, time and location before publishing.',{exact:true}).waitFor();
+ await capture('model-suggestion');
+ assert.equal(await page.locator('#draft-title').inputValue(),suggestion.title);
+ assert.equal(db.prepare('SELECT count(*) AS n FROM events').get().n,0);
+ await page.getByLabel('Number of places').fill('8');
+ assert.deepEqual((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations.map(({id})=>id),[]);
+ await page.getByRole('button',{name:'Publish event',exact:true}).click();
+ await page.getByRole('heading',{name:suggestion.title,exact:true}).waitFor();
+ assert.equal(db.prepare('SELECT count(*) AS n FROM events').get().n,1);
+ await page.getByRole('button',{name:`Edit event: ${suggestion.title}`}).click();
+ await page.getByLabel('Title',{exact:true}).fill('Updated club open house');
+ await page.getByRole('button',{name:'Save changes',exact:true}).click();
+ await page.getByRole('heading',{name:'Updated club open house',exact:true}).waitFor();
+ await page.keyboard.press('Control+Home');
+ for (let i=0;i<20 && await page.evaluate(()=>document.activeElement.id)!=='logout';i++) await page.keyboard.press('Shift+Tab');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'logout');
+ await page.keyboard.press('Enter');
+ await page.waitForURL('**/login');
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
- mkdirSync('.local',{recursive:true});await page.screenshot({path:'.local/exercise3-mobile.png',fullPage:true});
  assert.deepEqual(errors,[]);
 });

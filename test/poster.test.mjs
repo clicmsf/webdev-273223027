@@ -29,11 +29,11 @@ test('AC-16 provider adapter sends the expected request through fake fetch and h
  let captured;
  globalThis.fetch=async(url,options)=>{
   captured={url,options};
-  return {ok:true,json:async()=>({candidates:[{content:{parts:[{text:JSON.stringify(valid)}]}}]})};
+  return {ok:true,json:async()=>({candidates:[{content:{parts:[{thought:true,text:'Internal model thought'},{text:JSON.stringify(valid)}]}}]})};
  };
  const result=await suggestPoster(user,image,{key:'fake'});
  assert.deepEqual(result.suggestion,valid);
- assert.match(captured.url,/generativelanguage\.googleapis\.com/);
+ assert.match(captured.url,/generativelanguage\.googleapis\.com.*gemini-3\.5-flash-lite:generateContent/);
  assert.equal(captured.options.signal.aborted,false);
  const body=JSON.parse(captured.options.body);
  assert.equal(body.contents[0].parts[1].inline_data.data,image.image);

@@ -16,12 +16,13 @@ How I checked: opened Render and confirmed the live service, opened the health U
 | `PORT` | HTTP listener port | Render supplies it; local default is 3000 | No | Supplied by Render |
 | `DB_PATH` | Optional SQLite file for standalone MCP when no database URL is set | Local path; default is `.local/club.db` | No | Not used by the production HTTP server |
 | `SEED_PASSWORD` | Password for the one-time demo-account setup command | Chosen for `npm run setup` | Yes | Setup-only; not required by the running service |
-| `GEMINI_API_KEY` | Optional key for poster suggestions | Google AI Studio | Yes | Not configured; the manual-entry fallback remains available |
-| `GOOGLE_CLIENT_ID` | Planned Google OAuth client identifier | Google Cloud Console OAuth client | No | Blank placeholder; current code does not read it |
-| `GOOGLE_CLIENT_SECRET` | Planned Google OAuth client secret | Google Cloud Console OAuth client | Yes | Blank placeholder; current code does not read it |
-| `CLUB_SESSION_TOKEN` | Authenticated identity for local stdio MCP project tools | A valid Club Events session | Yes | Local MCP only; no hosted MCP service |
+| `GEMINI_API_KEY` | Enables poster suggestions | Google AI Studio | Yes | Blank in the example. Live suggestions still need a configured key |
+| `PUBLIC_BASE_URL` | Canonical origin for provider callbacks | Public Render origin | No | The deployed origin is recorded in `course.json` |
+| `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | Enable GitHub sign-in | GitHub OAuth app settings | ID is public, secret is private | Verified with fixtures. The live client is not verified |
+| `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | Enable Google sign-in | Google Cloud OAuth client settings | ID is public, secret is private | Verified with fixtures. The live client is not verified |
+| `CLUB_SESSION_TOKEN` | Authenticated identity for local stdio MCP tools | A valid Club Events session | Yes | Local MCP only |
 
-How I checked: searched the application, scripts and MCP code for `process.env` reads, compared the runtime variables with `.env.example`, and ran `DATABASE_URL= npm start`. Startup exited with `missing DATABASE_URL: see .env.example`. The Google OAuth placeholders remain blank because the inherited spec names Google and the Exercise 2 structural check requires these names; the current app does not read them, and this does not mean OAuth is configured. Render currently lists `DATABASE_URL` and `PUBLIC_BASE_URL`; the latter is present for the planned OAuth redirect setup and is not read by the current app. I did not copy any environment values into the report.
+How I checked: Compared application and script settings with the blank examples. Earlier deployment records list `DATABASE_URL` and `PUBLIC_BASE_URL` in Render. The local sign-in suite verifies both callback addresses, verified-email linking, and the password fallback with no client configured.
 
 ## 3. What happens when things fail
 
@@ -33,15 +34,15 @@ How I checked: ran `npm test` (20/20), `npm run coverage`, and the missing-varia
 
 ## 4. Four states of one screen
 
-The browser test captured the events list with content, loading, empty, error/retry and reservation-success states. The live events page showed the loading message, three-event content and success message after I reserved Project Showcase. The empty and offline-error screenshots use isolated local browser-test fixtures, not live observations.
+The updated events screen reports loading before data arrives, explains when the list is empty, presents a retry after connection failure, and confirms a reservation or cancellation inline. The organizer editor also reports model progress, failure, and success.
 
-How I checked: ran `node --test browser-tests/ui.test.browser.mjs` in the earlier session and reviewed the seven linked captures in `docs/UI.md`. On the live page I saw `Loading events...`, three events after loading, and `Your place is reserved.` after the write. The reservation remained after a redeploy and rollback.
+How I checked: Ran an isolated Chromium browser suite with a disposable database. See [the UI checklist and captures](docs/UI.md). The earlier live reservation after a redeploy remains the production persistence evidence.
 
 ## 5. Request waterfall
 
-I did not record a request count, dependency order or Finish time for the live events screen, so this section has no guessed timings.
+A local Chromium reload at 380 pixels, with cache disabled and 150 ms emulated latency, recorded seven app requests and a 787 ms finish. The document initiated the style and script loads. The event editor module loaded before the browser started the three API calls in parallel. The last response was `/api/me`.
 
-How I checked: no Network-panel capture or timing note was saved for the live events page.
+How I checked: Captured the DevTools Protocol network events in Playwright. [Raw timing evidence](docs/ui/waterfall.json). The authenticated Render waterfall still needs a live measurement after this revision deploys.
 
 ## 6. Security basics checked
 
@@ -53,28 +54,20 @@ How I checked: reviewed the broad and sharp searches from the prior session, ins
 
 ## 7. Known gaps, ranked by risk
 
-1. **Google sign-in is not implemented.** The live app supports the local seeded account, so the provider sign-in step is incomplete. Next: implement Google OAuth with state and PKCE, configure a provider client and test the live callback.
-   How I checked: reviewed the auth routes and `SPEC.md`; there is no provider button or callback route. The Google Cloud Console credentials page returned `Site Unavailable` and `Unable to access this site` after one reload, so no OAuth client was created or configured.
-
-2. **The live second-account ownership check is incomplete.** Live malformed JSON returned HTTP 400 and a valid anonymous reservation request returned HTTP 401, but no second account tried to delete the first account's reservation. Next: use two test accounts and record the live denial and unchanged row.
-   How I checked: ran both live POST checks from the Codespace; the second-account attempt remains unperformed.
-
-3. **The live request waterfall and full live error/empty states are unmeasured.** The local browser fixtures cover empty and offline-error states; the live DevTools request count, dependencies and Finish time are missing, and the live loading onset was not timed against 100 ms. Next: capture the events page in DevTools with cache disabled and Slow 4G, then capture Offline retry and time the loader.
-   How I checked: the repository has local state screenshots but no live Network capture or timings.
-
-4. **Responsive and accessibility measurements are incomplete.** A single spacing/type scale was not audited; widths 380/768/1280, layout shift, full keyboard flow, contrast, all labels with a screen reader and 44-pixel touch targets were not checked.
-   How I checked: these remain unticked in `docs/UI.md`, each with its measurement status.
-
-5. **The real model provider and successful suggestion label were not tested.** Tests use fake clients; the live model key is not configured. Next: configure a test key, make one test request and label the suggestion clearly before comparing it with event facts.
-   How I checked: inspected `src/services/poster.mjs`; no real provider request or successful suggestion was made.
+1. **Live provider sign-in still needs configuration and a real callback.** Either GitHub or Google satisfies the provider requirement. The account-linking and session flows for both passed with fixtures.
+   How I checked: Ran `test/provider-sign-in.test.mjs`, which uses fixture token and identity responses. The existing public Render URL still serves the earlier app revision.
+2. **The real model call remains unverified.** Live poster suggestions need a Gemini key and a run with a test poster. The editor supports manual entry while the key is absent.
+   How I checked: Ran the fake-client and browser tests with provider output, no key, failure and timeout; no real user image was sent.
+3. **Live second-account and UI evidence need a retest on the updated deployment.** The ownership rules, keyboard flow, screen states and network waterfall were checked locally. The previous deploy's public health, live failure responses, rollback and persistence observations remain recorded above.
+   How I checked: Exercised ownership in isolated HTTP tests, UI behavior in Chromium, and public health over HTTPS. This pass did not sign in to Render or change its database.
 
 ## 8. Model feature
 
-The optional poster feature sends the selected poster image, its MIME type and a short extraction prompt to Google Gemini when `GEMINI_API_KEY` is configured. It does not send member account data. With no key, the app reports that suggestions are unavailable and leaves manual entry available. No real provider request was made.
+The poster feature sends the selected image, its MIME type and an extraction prompt to Gemini 3.5 Flash-Lite when the organizer requests a suggestion. The app supplies no member account data. The server validates the candidate title, future timestamp and known venue before returning anything to the editor. A five-second timeout, rate limit, missing key or invalid response leaves manual entry available. The editor labels the suggestion and only an explicit publish action writes an event.
 
-For Gemini 2.5 Flash, Google's paid standard rates checked on 27 November 2026 are $0.30 per million input text/image/video tokens and $2.50 per million output tokens, including thinking tokens. The rate-based formula for one request is `(input_tokens × $0.30 + output_tokens × $2.50) / 1,000,000`; actual token usage and request cost were not measured. Source: [Google Gemini API pricing](https://ai.google.dev/gemini-api/docs/pricing).
+Google's standard paid Gemini 3.5 Flash-Lite rates checked on 5 December 2026 were $0.30 per million input tokens for text and images and $2.50 per million output tokens including thinking. As an example, 1,000 input tokens and 100 output tokens would cost $0.00055. Actual costs depend on token usage. [Google model pricing](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing)
 
-How I checked: inspected `src/services/poster.mjs`, ran tests with fake clients, confirmed the missing-key fallback, and checked Google's published pricing. No user image or account data was sent to the provider.
+How I checked: Ran fake-provider unit and browser tests, verified preservation of manual fields and no automatic save, and checked Google's model pricing. A successful real request has not been measured on the live service.
 
 ## 9. MCP
 
