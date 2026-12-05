@@ -40,7 +40,20 @@ No additional issue was established in the source cross-check.
 - Checked the four manual review areas against the pinned source. MCP project tools call the shared event and registration services; the MCP directory contains no direct SQL matches. The model service requires organizer identity and consent, sends the chosen image and MIME type, and has a manual fallback. The adapter sends no profile, password or registration fields. No provider request was made in this review, and the inspected request/error path does not log poster content. Four focused UI tests passed, covering screen loading, empty/error/retry, editor loading and manual poster fallback. The public UI checklist also reports keyboard, contrast and responsive checks with associated evidence. The npm audit of the pinned lockfile returned zero known advisories on 5 December 2026.
 - On the same disposable copy, a missing page returned 404, malformed JSON returned 400, and a write carrying an unrelated Origin returned 403 without creating a registration. With GEMINI_API_KEY absent, the organizer poster endpoint returned the manual-entry fallback. The full pinned project test suite passed **57/57 with zero skips** using a disposable PostgreSQL cluster.
 - Searched pinned Git history for commits adding or removing the strings `password` and `API_KEY`. Each search returned the latest commit. These text searches do not establish that a secret is absent. The existing Exercise 4 report records its broader credential scan.
-- Visited the live deployment once in a browser. Render woke the app and served the sign-in page. No sign-in, data-changing request, scanner or automated attack was sent to the live site.
+
+## UI checklist follow-up
+
+A Codex follow-up used headless Chromium and mocked API responses on the same pinned revision. The browser loaded the peer's front-end files with fixture data.
+
+| Checklist item | Result |
+| --- | --- |
+| Page title and language | Sign-in, calendar, event detail and create-event each had a distinct title and declared `lang="en"`. |
+| Responsive width | The four screens had no horizontal overflow at 380, 768 and 1280 pixels in the fixture run. |
+| Form labels | All 2 visible sign-in fields and all 8 visible create-event fields had associated labels. The calendar and detail fixtures had no visible form fields. |
+
+Five existing browser-script tests also passed. They cover separate create and edit titles, loading notices, calendar empty/error/retry states, readable sign-in refusal, and manual entry after poster assistance fails. [Peer UI checklist](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/docs/UI.md) · [Peer browser-script tests](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/test/web.test.js)
+
+The recorded disposable app run used Node and PostgreSQL locally. A student-run review in the peer's Docker Codespace, the student's own manual pass and verdicts, and Codespace cleanup if applicable still need confirmation. The review link is ready for the student to send.
 
 ## Replies to the review of my project
 

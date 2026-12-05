@@ -233,3 +233,10 @@ This is Codex's review, not a claim of student review or hand-written student te
 - Ran the peer's full test suite at the pinned revision against disposable PostgreSQL: 57 passed, zero skipped.
 - On the isolated app, checked missing route (404), malformed JSON (400), cross-origin write refusal (403 with no registration), and the missing-model-key manual fallback. The poster request used a synthetic fixture and made no provider call.
 - Docker daemon access was unavailable, so the pinned app was run directly as a local Node HTTP server against the temporary PostgreSQL cluster. The live deployment received only the earlier ordinary browser visit to its sign-in page.
+
+## 2026-12-05 — Lab 5 completion audit and documentation follow-up
+
+- Audit: ran the official checker on pushed commit `f0283b8`. It passed 14 of 16 checks. The two failures concern missing test-first commit history. The incoming peer review remained unavailable in the checked repositories.
+- Defence: rewrote the notes from the code and recorded checks. At the student's request, chose the last-place PostgreSQL booking transaction for rehearsal. The student still needs to put the explanations in their own words for the course.
+- Peer UI: ran five existing browser-script tests on `0927b48`, plus headless Chromium checks of page titles/language, responsive widths and form labels using mocked responses. All five tests and all three browser checks passed. This follow-up made no requests to the peer's live deployment.
+- Usage: the recorded first-pass input and output totals were unavailable. Kept the second pass's recorded counts. The student will send the drafted handoff message.
