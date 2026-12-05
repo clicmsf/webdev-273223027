@@ -172,3 +172,10 @@ This is Codex's review, not a claim of student review or hand-written student te
 - Checkpoints: ran HTTP and service tests, upgraded a disposable PostgreSQL schema seeded with legacy data, kept the existing coverage gates, and exercised keyboard, responsive, contrast, model and network behavior in isolated Chromium.
 - Deployment claims: the existing deployed version answered health, but that result did not verify the new local revision. The production provider sign-in, model call and authenticated checks remain to be verified.
 - Exercise 1's real Gemini selection experiment still needs a real session transcript and stats. No teaching-assistant acceptance or student demonstration is claimed. This session did not send a poster to an external provider.
+
+## 2026-12-05 — Publish and verify the Club Events release
+
+- Published the verified changes to public `main` as `a98c3b9`. The published tree was identical to the locally tested tree.
+- GitHub Actions passed the test, Docker build, coverage, MCP and spec checks.
+- Render served the released editor byte for byte. Public HTTPS health returned 200 with the database reachable. Anonymous events API access returned 401 and the protected page redirected to sign-in.
+- The production sign-in page listed both providers as disabled. The GitHub start route returned the unavailable fallback. No live OAuth callback or Gemini poster request was observed.

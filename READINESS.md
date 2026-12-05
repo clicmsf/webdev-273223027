@@ -8,6 +8,8 @@ The Render service is live over HTTPS. `GET /health` returned `{"status":"ok","d
 
 How I checked: opened Render and confirmed the live service, opened the health URL, reserved Project Showcase on the live events page, then reloaded that page after a deploy and after rollback. Neon Tables also showed registration rows in the connected database. The final green CI commit was auto-deployed and `/health` still returned `{"status":"ok","db":"ok"}`.
 
+On 5 December 2026, the organizer, provider sign-in and poster changes were released in commit `a98c3b9`. How I checked: all four GitHub Actions jobs passed, including the Docker build. Render returned HTTP 200 from `/health` with the database reachable, and the served event editor matched that commit byte for byte. [Release CI](https://github.com/clicmsf/webdev-273223027/actions/runs/47507101438)
+
 ## 2. Environment variables
 
 | Name | Purpose | Where the value comes from | Secret? | Current state |
@@ -55,11 +57,11 @@ How I checked: reviewed the broad and sharp searches from the prior session, ins
 ## 7. Known gaps, ranked by risk
 
 1. **Live provider sign-in still needs configuration and a real callback.** Either GitHub or Google satisfies the provider requirement. The account-linking and session flows for both passed with fixtures.
-   How I checked: Ran `test/provider-sign-in.test.mjs`, which uses fixture token and identity responses. The existing public Render URL still serves the earlier app revision.
+   How I checked: Ran `test/provider-sign-in.test.mjs`, which uses fixture token and identity responses. The updated Render login page reported both providers disabled, and starting GitHub sign-in redirected to the sign-in page with an unavailable status.
 2. **The real model call remains unverified.** Live poster suggestions need a Gemini key and a run with a test poster. The editor supports manual entry while the key is absent.
    How I checked: Ran the fake-client and browser tests with provider output, no key, failure and timeout; no real user image was sent.
-3. **Live second-account and UI evidence need a retest on the updated deployment.** The ownership rules, keyboard flow, screen states and network waterfall were checked locally. The previous deploy's public health, live failure responses, rollback and persistence observations remain recorded above.
-   How I checked: Exercised ownership in isolated HTTP tests, UI behavior in Chromium, and public health over HTTPS. This pass did not sign in to Render or change its database.
+3. **Live second-account and UI evidence need a retest on the updated deployment.** The ownership rules, keyboard flow, screen states and network waterfall were checked locally. The previous deploy's live failure responses, rollback and persistence observations remain recorded above.
+   How I checked: Exercised ownership in isolated HTTP tests, UI behavior in Chromium, and public health over HTTPS. The new deployment returned 401 to an unsigned-in events API request and redirected the protected events page to sign-in. Authenticated browser flows on this revision still need live evidence.
 
 ## 8. Model feature
 
