@@ -220,3 +220,10 @@ This is Codex's review, not a claim of student review or hand-written student te
 
 - Wrote the technical defence answers from the application, test suite and recorded live evidence. Flagged the PostgreSQL reservation transaction as the agent-assisted area to rehearse.
 - Traced the peer's cancellation flow through the code and ran four selected UI tests with mocked responses from the pinned source. Checked the npm registry advisories for the peer's lockfile. The peer deployment received no requests.
+
+## 2026-12-05 — Lab 5 authorized checks on isolated peer copy
+
+- Re-read the peer review steps and used the pinned peer commit in an isolated local PostgreSQL copy with synthetic accounts and records.
+- Verified ordinary member reserve and owner cancellation. A second account received 403 when cancelling the member's registration, and the member's row remained. A member deletion attempt against an organizer event also returned 403, and the organizer's event remained available.
+- Ran four focused UI tests with local mocks. Reviewed MCP service dispatch, model consent/input/fallback and logging code, and audited the pinned lockfile. No model request was sent.
+- Visited the public deployment once and stopped at its login screen. No login, write request, scan or automated attack was made against the live service.
