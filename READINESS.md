@@ -14,6 +14,8 @@ The GitHub OAuth client and a dedicated free-tier Gemini key were configured in 
 
 Google OAuth is now live on the Render origin. I configured the web client with the exact production callback, added the organizer's Google account as a test user, and approved the email-address sign-in permission. I linked it to the existing organizer account, signed out, and completed a fresh Google-only sign-in; the organizer events page loaded. The callback verified the replacement client secret. I then disabled and deleted the original secret. Google Cloud is still in Testing status, with the organizer account listed as a test user.
 
+GitHub OAuth was also linked to the same organizer using its verified primary email. After signing out, GitHub-only sign-in loaded the organizer events page. Both provider callbacks now have live same-account evidence.
+
 The Labs 1–4 audit release `1c1e2cb` added the separate My reservations screen. How I checked: [GitHub CI](https://github.com/clicmsf/webdev-273223027/actions/runs/47513205176) succeeded, Render marked the release live, the served browser modules matched the commit byte for byte, and a signed-out request to `/reservations` redirected to login. [Audited Render release](https://dashboard.render.com/web/srv-dc4q30p5efls73aa9nrg/deploys/dep-dc9v32c0916s73d1vai0)
 
 ## 2. Environment variables
@@ -26,7 +28,7 @@ The Labs 1–4 audit release `1c1e2cb` added the separate My reservations screen
 | `SEED_PASSWORD` | Password for the one-time demo-account setup command | Chosen for `npm run setup` | Yes | Setup-only; not required by the running service |
 | `GEMINI_API_KEY` | Enables poster suggestions | Google AI Studio | Yes | Dedicated key saved in Render from a free-tier project |
 | `PUBLIC_BASE_URL` | Canonical origin for provider callbacks | Public Render origin | No | The deployed origin is recorded in `course.json` |
-| `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | Enable GitHub sign-in | GitHub OAuth app settings | ID is public, secret is private | Saved in Render. The live authorization redirect was verified |
+| `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET` | Enable GitHub sign-in | GitHub OAuth app settings | ID is public, secret is private | Saved in Render; live link and GitHub-only sign-in both succeeded with the verified primary email |
 | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | Enable Google sign-in | Google Cloud OAuth client settings | ID is public, secret is private | Saved in Render; live link and fresh sign-in both succeeded with the replacement secret. The original secret was removed. Google Cloud remains in Testing status with the organizer account as a test user |
 | `CLUB_SESSION_TOKEN` | Authenticated identity for local stdio MCP tools | A valid Club Events session | Yes | Local MCP only |
 
@@ -62,8 +64,8 @@ How I checked: reviewed the broad and sharp searches from the prior session, ins
 
 ## 7. Known gaps, ranked by risk
 
-1. **GitHub live callback and broader Google access remain unverified.** Google linking and a fresh Google-only sign-in both succeeded for the listed organizer test user. Google Cloud is still in Testing status. The GitHub client's live callback has not been completed.
-   How I checked: The live Google callback returned to the organizer events page after sign-out and Google-only sign-in. The live login also shows Google and GitHub buttons. The local suite verifies both providers' PKCE flows and same-account sessions.
+1. **Google access is limited to the configured test user.** Google and GitHub both linked to the existing organizer and independently signed into the organizer events page. Google Cloud remains in Testing status.
+   How I checked: Completed a live Google callback, signed out, and signed in with Google; repeated the same link and sign-out/sign-in flow with GitHub. The local suite also verifies both providers' PKCE flows and same-account sessions.
 2. **The real Gemini model call remains unverified.** The dedicated Gemini key is saved in Render. The browser upload helper cannot attach the synthetic poster until Chrome's “Allow access to file URLs” setting is enabled for the extension.
    How I checked: Verified the key's free-tier project in AI Studio and the completed Render deployment. The live image suggestion was not submitted. Fake-client and browser tests cover model output, missing keys, provider failure and timeout.
 3. **Live second-account and some UI evidence need a retest on the updated deployment.** The ownership rules, keyboard flow, screen states and network waterfall were checked locally. The previous deploy's live failure responses, rollback and persistence observations remain recorded above.
