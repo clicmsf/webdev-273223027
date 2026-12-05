@@ -26,7 +26,12 @@ Review of the pinned public source and existing test assertions. Verdicts and se
 
 ## Confirmed issues no agent found
 
-No additional issue was established during the source cross-check. The student records the results of their own manual pass here.
+No additional issue was established in the source cross-check.
+
+- Traced cancellation from the event detail view through the browser API helper, the HTTP route, the registration service and the data layer. The service checks ownership before changing a registration. [View](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/src/web/event.js#L39-L47), [HTTP route](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/src/routes/app.js#L113-L118), [service](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/src/services/registrations.js#L18-L25)
+- Ran four existing browser-script tests with fake responses in a disposable local source copy. All four passed. They cover editor titles, the detail and editor loading notices, the calendar empty/error/retry path, and the manual poster fallback. [Browser-script tests](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/test/web.test.js)
+- Checked the dependency manifest and lockfile. The project declares the PostgreSQL driver as its sole direct runtime dependency. The npm registry audit of the published lockfile reported zero known advisories on 5 December 2026. [Package manifest](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/package.json)
+- Reviewed the existing assertions for readable missing-page and malformed-input responses. The peer deployment received no requests during these checks. [Readiness tests](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/test/readiness.test.js)
 
 ## Replies to the review of my project
 

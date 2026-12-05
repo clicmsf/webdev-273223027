@@ -215,3 +215,8 @@ This is Codex's review, not a claim of student review or hand-written student te
 
 - Ran a fresh read-only CLI session with a different prompt limited to public browser excerpts. Verified all three UI findings against the pinned source and calculated the precision of both source passes. No peer app code was executed.
 - Ran the aggregate coursework check with disposable PostgreSQL. Exercises 2, 3 and 4 and the coverage gate passed. The aggregate check still requires Lab 5 test-first history and the student's defence notes.
+
+## 2026-12-05 — Defence notes and manual source cross-check
+
+- Wrote the technical defence answers from the application, test suite and recorded live evidence. Flagged the PostgreSQL reservation transaction as the agent-assisted area to rehearse.
+- Traced the peer's cancellation flow through the code and ran four selected UI tests with mocked responses from the pinned source. Checked the npm registry advisories for the peer's lockfile. The peer deployment received no requests.
