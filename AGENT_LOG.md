@@ -205,3 +205,8 @@ This is Codex's review, not a claim of student review or hand-written student te
 - Reproduced the sign-in parser error using an HTML gateway response in the isolated browser test. The regression passed after adding a readable retry message. Checked sign-in layout at the three required widths.
 - Ran 26 application tests against disposable fixtures with PostgreSQL enabled, both coverage gates, the browser suite, MCP conformance and the Exercises 2 and 3 checks. The Lab 5 checker remains incomplete and its defence heuristic accepts the template.
 - Prepared an empty local review template. The student supplies the findings, verdicts and defence answers. No live checks or peer review sessions ran during this preparation.
+
+## 2026-12-05 — Club Calendar source review
+
+- Reviewed the public Club Calendar source at `0927b48`. Traced browser requests and errors, partial poster suggestions, service-layer ownership and MCP dispatch. Read the peer's existing test assertions.
+- Recorded four candidate rows with pinned references in the review draft. The student's final verdicts, manual pass and second independent pass are pending. The peer deployment and application code were never run.
