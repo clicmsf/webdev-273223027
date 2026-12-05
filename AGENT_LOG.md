@@ -210,3 +210,8 @@ This is Codex's review, not a claim of student review or hand-written student te
 
 - Reviewed the public Club Calendar source at `0927b48`. Traced browser requests and errors, partial poster suggestions, service-layer ownership and MCP dispatch. Read the peer's existing test assertions.
 - Recorded four candidate rows with pinned references in the review draft. The student's final verdicts, manual pass and second independent pass are pending. The peer deployment and application code were never run.
+
+## 2026-12-05 — Independent Club Calendar interface pass
+
+- Ran a fresh read-only CLI session with a different prompt limited to public browser excerpts. Verified all three UI findings against the pinned source and calculated the precision of both source passes. No peer app code was executed.
+- Ran the aggregate coursework check with disposable PostgreSQL. Exercises 2, 3 and 4 and the coverage gate passed. The aggregate check still requires Lab 5 test-first history and the student's defence notes.
