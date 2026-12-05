@@ -227,3 +227,9 @@ This is Codex's review, not a claim of student review or hand-written student te
 - Verified ordinary member reserve and owner cancellation. A second account received 403 when cancelling the member's registration, and the member's row remained. A member deletion attempt against an organizer event also returned 403, and the organizer's event remained available.
 - Ran four focused UI tests with local mocks. Reviewed MCP service dispatch, model consent/input/fallback and logging code, and audited the pinned lockfile. No model request was sent.
 - Visited the public deployment once and stopped at its login screen. No login, write request, scan or automated attack was made against the live service.
+
+## 2026-12-05 — Remaining isolated Lab 5 checks
+
+- Ran the peer's full test suite at the pinned revision against disposable PostgreSQL: 57 passed, zero skipped.
+- On the isolated app, checked missing route (404), malformed JSON (400), cross-origin write refusal (403 with no registration), and the missing-model-key manual fallback. The poster request used a synthetic fixture and made no provider call.
+- Docker daemon access was unavailable, so the pinned app was run directly as a local Node HTTP server against the temporary PostgreSQL cluster. The live deployment received only the earlier ordinary browser visit to its sign-in page.
