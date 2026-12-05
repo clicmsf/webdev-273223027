@@ -33,6 +33,11 @@ No additional issue was established in the source cross-check.
 - Checked the dependency manifest and lockfile. The project declares the PostgreSQL driver as its sole direct runtime dependency. The npm registry audit of the published lockfile reported zero known advisories on 5 December 2026. [Package manifest](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/package.json)
 - Reviewed the existing assertions for readable missing-page and malformed-input responses. The peer deployment received no requests during these checks. [Readiness tests](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/test/readiness.test.js)
 
+## Deployment and disposable-copy checks
+
+- An ordinary browser visit to the public Club Calendar deployment on 5 December 2026 showed Render waking the service, then opened the login page with email/password and Google sign-in. The live visit ended at the login page. [Club Calendar deployment](https://club-calendar.onrender.com/)
+- Ran the pinned app locally against a freshly migrated disposable PostgreSQL database with synthetic demo data. The health check reported a reachable database. A demo member signed in, saw three future events, reserved a place, saw it in their own registrations, and cancelled it. The free-place count fell by one on reservation and returned to its original value after cancellation.
+
 ## Replies to the review of my project
 
 No review of Club Events was available at the time of this update. No reply or fix is attributed to the peer.
