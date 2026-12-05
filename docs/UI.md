@@ -5,22 +5,22 @@ The evidence below comes from the isolated Club Events browser suite. The suite 
 ## Layout and typography
 
 - [x] **One spacing scale and one type scale.**
-  - how I checked: Inspected the shared color, type, spacing and radius custom properties in [styles.css](../public/styles.css), and the login, event cards and editor that consume them.
+  - how I checked: Inspected the shared color, type, spacing and radius custom properties in [styles.css](../public/styles.css) and the sign-in, events and reservations screens that use them.
 - [x] **Responsive at 380, 768 and 1280 pixels wide.**
-  - how I checked: In Playwright, changed the event screen viewport to each required width and measured that document scroll width stayed within the viewport.
+  - how I checked: In Playwright, changed the events and reservations screens to each required width and measured that document scroll width stayed within the viewport.
 - [x] **Nothing jumps while the page loads.**
   - how I checked: Chromium's Layout Instability API measured 0.035 cumulative layout shift during a throttled events-page reload at 380 pixels, under the browser test's 0.10 budget.
 
 ## The four states
 
 - [x] **Loading.**
-  - how I checked: On a throttled reload, the events HTML showed the loading message before any data returned. On refresh the message changed within the click handler, measured below 100 ms while the test held the response.
+  - how I checked: Held the sign-in, events and reservations requests in the browser suite to observe their loading states. The events refresh message changed within 100 ms of the click.
 - [x] **Empty.**
-  - how I checked: Cleared the isolated database and refreshed. The empty screen suggested refreshing or checking back.
+  - how I checked: Verified blank sign-in fields, cancelled the last reservation and saw guidance to browse events, then cleared the isolated event table and verified its empty prompt.
 - [x] **Error.**
-  - how I checked: Simulated offline mode and a full event. Each showed a readable error, the offline state offered a retry, and the next connected attempt worked.
+  - how I checked: Verified the wrong-password message, the full-event conflict and offline errors on both listing screens. Both offered a retry and recovered after restoring the connection.
 - [x] **Success.**
-  - how I checked: Reserved and cancelled a place without reloading. The status text and database rows changed together. Also published and edited an event through the organizer form.
+  - how I checked: Signed in, reserved a place, and cancelled it from both the events and reservations screens. The status text and database rows changed together. Also published and edited an event through the organizer form.
 
 ## Keyboard and accessibility
 
@@ -29,13 +29,13 @@ The evidence below comes from the isolated Club Events browser suite. The suite 
 - [x] **The focused element is visible.**
   - how I checked: Keyboard focus on the password input had a solid outline. The shared style also applies to focused buttons.
 - [x] **Text contrast is at least 4.5:1.**
-  - how I checked: axe-core in Playwright reported no WCAG A/AA violations, including color contrast, on the login screen and events screen with organizer controls visible. The measured palette pairs ranged from 6.43:1 to 14.56:1.
+  - how I checked: axe-core in Playwright reported no WCAG A/AA violations on sign-in, the events screen with organizer controls visible, or My reservations. The lowest previously measured palette contrast was 6.43:1.
 - [x] **Every input has a label.**
   - how I checked: axe-core reported no label violations. The browser test located fields by their associated labels.
 - [x] **The page has a correct title and language.**
-  - how I checked: Checked the two HTML entry points and axe-core passed the document-title and language rules on both.
+  - how I checked: Checked the three HTML entry points and axe-core passed their document-title and language rules.
 - [x] **Touch targets are at least 44 pixels.**
-  - how I checked: Measured the width and height of visible input and button bounds on the event screen at all three viewport widths. Shared styles apply the same minimum height to both screens.
+  - how I checked: Measured event form controls and tested reservation-page buttons and navigation at all three viewport widths. Shared styles apply a 44-pixel minimum height.
 
 ## The model feature
 
@@ -58,6 +58,7 @@ The evidence below comes from the isolated Club Events browser suite. The suite 
 - [Empty](ui/events-empty.png)
 - [Offline error](ui/events-error.png)
 - [Reservation success](ui/events-success.png)
+- [My reservations](ui/reservations-content.png)
 - [Poster request pending](ui/model-thinking.png)
 - [Poster fallback](ui/model-failing.png)
 - [Fixture-backed Gemini suggestion](ui/model-suggestion.png)

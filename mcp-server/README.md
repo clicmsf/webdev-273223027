@@ -17,7 +17,7 @@ Your hand-written MCP server lives in this folder. Write it in any language you 
 
 ## Where this goes next
 
-Do not throw this folder away after Exercise 1. From Exercise 3 it becomes **your project's own MCP server**: the same protocol loop, with the tools rewired from `lectures.json` to your real data. Its tools call exactly the same service functions your HTTP routes call, so a tool obeys the same rules an API request does, and it carries a user (the `MCP_TOKEN` in `.env.example`) so it may do what that person may do and no more.
+The MCP server keeps the two lecture tools and adds three Club Events tools. The Club Events tools call the same service functions as the HTTP routes and require a valid session supplied as `CLUB_SESSION_TOKEN`. Set `DATABASE_URL` to use the app's PostgreSQL database or `DB_PATH` to use a local SQLite database. The automated MCP tests use a throwaway SQLite database.
 
 That is the whole design, and it is one sentence: **one set of rules, two front doors.** An MCP tool that writes its own database query is a second way into your data with none of your rules on it, and Exercise 5 is very good at finding those.
 
@@ -69,23 +69,12 @@ server → {"jsonrpc":"2.0","id":8,"result":{"content":[{"type":"text","text":"L
 ```
 
 ## The description experiment
-I changed the find_lecture description from a detailed explanation to "Provides information about course lectures."
 
-The previous simulated test selected find_lecture for "What does lecture 7 cover?" in both cases; this is not evidence of a real agent experiment.
+On 5 December 2026, two fresh Codex CLI sessions each received “What does lecture 7 cover?” without naming a tool, and the second session used a disposable copy with the description changed to “Provides information about course lectures.” Both sessions discovered the two public tools and called `find_lecture` with `{"number":7}`, receiving the same title and three topics. An exact lecture number made the matching tool straightforward in this example, so the two runs show no observed difference in tool choice.
 
-The detailed description should help the model choose the correct tool more reliably because it explains the expected input and output.
+| Description | Recorded tool call | Server response |
+|---|---|---|
+| Current description, including input and output details | `find_lecture({"number":7})` | Lecture 7 — Evaluating output. Topics include non-determinism, false positives and when to trust the output. |
+| Vague description in the disposable copy | `find_lecture({"number":7})` | Same result. |
 
-
-### Real-agent verification still required
-
-1. In Codespaces, start Gemini CLI and run `/mcp`; verify `my-project` connects.
-2. Ask `What does lecture 7 cover?` without naming a tool; record the actual
-   tool choice and response, then `/stats`.
-3. Change only the `find_lecture` description to the vague text above, restart
-   Gemini, repeat the identical question and record the actual choice and stats.
-4. Restore the precise description and replace the simulated observation with
-   three sentences describing the real change, result and explanation. Add the
-   actual session entries to `AGENT_LOG.md` and `USAGE.md`.
-
-No real-agent selection, token count, student authorship or course acceptance
-is claimed by the automated checks.
+Both CLI runs allowed only the two public lecture tools. See [USAGE.md](../USAGE.md) for the recorded input and output counts.

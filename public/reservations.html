@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My reservations | Club Events</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div><span class="eyebrow">INFORMATICS CLUB</span><h1>My reservations</h1></div>
+      <button id="logout" class="secondary" type="button">Sign out</button>
+    </header>
+    <nav class="page-nav" aria-label="Club Events">
+      <a href="/events">Upcoming events</a>
+      <a href="/reservations" aria-current="page">My reservations</a>
+    </nav>
+    <p id="message" class="message" role="status">Loading reservations...</p>
+    <p id="error" class="error" role="alert" hidden></p>
+    <button id="retry" class="secondary" type="button">Refresh reservations</button>
+    <section id="reservations" class="grid" aria-label="Your reserved places" aria-busy="true"></section>
+  </main>
+  <script src="/reservations-client.mjs" type="module"></script>
+</body>
+</html>

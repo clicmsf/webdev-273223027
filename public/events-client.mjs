@@ -1,4 +1,5 @@
 import { createEventEditor } from './event-editor.mjs';
+import { request } from './session-client.mjs';
 
 const list=document.querySelector('#events');
 const message=document.querySelector('#message');
@@ -21,13 +22,6 @@ if (providerResult) {
 }
 // Server snapshots belong to this screen; only the signed-in member's registrations arrive.
 const state={events:[],registrations:[],busy:false};
-async function request(path,options={}) {
- const response=await fetch(path,{credentials:'same-origin',...options});
- if (response.status===401) {window.location.assign('/login');throw new Error('Please sign in again');}
- const data=response.status===204?null:await response.json();
- if (!response.ok) throw new Error(data.message || data.error || 'Request failed');
- return data;
-}
 function busy(value) {
  state.busy=value; list.setAttribute('aria-busy',String(value));refresh.disabled=value;
  for(const button of list.querySelectorAll('button')) button.disabled=value || button.dataset.full==='true';

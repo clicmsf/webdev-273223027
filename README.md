@@ -23,10 +23,12 @@ Run `npm test` and `npm run coverage`. Set `TEST_DATABASE_URL` to a disposable d
 
 | Exercise | Checked in the repository | Remaining course evidence |
 |---|---|---|
-| 1 · MCP | Handshake, both lecture tools, error handling, recovery, start command, protocol transcript and self-check. | Record the real Gemini session and description experiment in the Codespace, including the tool choice and usage. Show the course assistant. |
+| 1 · MCP | Handshake, both lecture tools, error handling, recovery, start command, protocol transcript, self-check and real Codex CLI description experiment. | Demonstrate MCP tool discovery and the experiment to the course assistant. |
 | 2 · Spec and first slice | Project scope, spec, environment template, database-backed sign-in and protected event list, and spec-versus-result note. | Demonstrate the first slice in the Codespace and review the criteria with the course assistant. |
 | 3 · Complete feature | Reservation rules, PostgreSQL migrations, owner checks, shared services for HTTP and MCP, model fallback and validation, UI states, test coverage and traceability. | Walk through your plan, two-account check, diff, and architecture in your own words for the course assistant. |
 | 4 · Deployment and readiness | Existing public deployment health, Dockerfile, CI gates, UI evidence, both provider implementations, model behavior and fallback, and nine-section readiness report. | Verify this revision on Render, complete one live provider callback and model call, and collect the authenticated deployment evidence listed in the [readiness report](READINESS.md). Show the course assistant. |
+
+[Detailed Labs 1–4 audit](docs/LABS_1_4_AUDIT.md)
 
 This repository is your workspace for the whole course: Exercise 1 in `mcp-server/`, and your project (Exercises 2–5) in the rest of it. Everything runs in your browser through GitHub Codespaces, so nothing needs to be installed on your laptop.
 

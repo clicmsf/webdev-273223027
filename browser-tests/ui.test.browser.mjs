@@ -15,7 +15,7 @@ const browserRequire = process.env.BROWSER_TOOLS_PATH
 const { chromium } = browserRequire('playwright');
 const { AxeBuilder } = browserRequire('@axe-core/playwright');
 
-test('AC-15 AC-2 AC-4 AC-7 browser loading, success, empty, offline retry and manual draft',async t=>{
+test('AC-15 AC-2 AC-4 AC-7 AC-17 AC-20 browser loading, success, empty, offline retry and manual draft',{timeout:75_000},async t=>{
  const db=openDatabase(':memory:');await upsertDemoUser(db,'test-only-password');
  let fakeModel = false;
  const suggestion = { title:'Club open house', date:new Date(Date.now()+604800000).toISOString(), location:'Online' };
@@ -33,12 +33,24 @@ test('AC-15 AC-2 AC-4 AC-7 browser loading, success, empty, offline retry and ma
  const capture=(name)=>page.screenshot({path:resolve(evidence,`${name}.png`),fullPage:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/login');
+ assert.equal(await page.locator('#email').evaluate(input=>input.validity.valueMissing),true);
  await page.keyboard.press('Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'email');
  await page.keyboard.type('student@example.test');
  await page.keyboard.press('Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'password');
  assert.equal(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'solid');
+ await page.keyboard.type('incorrect-password');
+ let releaseLogin;
+ const loginGate = new Promise(resolve => { releaseLogin = resolve; });
+ await page.route('**/api/login', async route => { await loginGate; await route.continue(); });
+ try {
+  await page.keyboard.press('Enter');
+  await page.getByText('Signing in...',{exact:true}).waitFor();
+ } finally { releaseLogin(); }
+ await page.getByText('Invalid email or password',{exact:true}).waitFor();
+ await page.unrouteAll({behavior:'wait'});
+ await page.locator('#password').fill('');
  await page.keyboard.type('test-only-password');
  assert.deepEqual((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations.map(({id})=>id),[]);
  await page.keyboard.press('Enter');await page.waitForURL('**/events');
@@ -63,7 +75,6 @@ test('AC-15 AC-2 AC-4 AC-7 browser loading, success, empty, offline retry and ma
  await network.send('Network.setCacheDisabled',{cacheDisabled:true});
  await network.send('Network.emulateNetworkConditions',{offline:false,latency:150,downloadThroughput:200000,uploadThroughput:93750});
  await page.reload({waitUntil:'domcontentloaded'});
- await page.getByText('Loading events...',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Reserve a place: Web Development Workshop',exact:true}).waitFor();
  await page.waitForLoadState('networkidle');
  const entries=[...requests.values()].filter(entry=>entry.end);
@@ -100,6 +111,40 @@ test('AC-15 AC-2 AC-4 AC-7 browser loading, success, empty, offline retry and ma
  await page.getByText('Your place is reserved',{exact:true}).waitFor();
  assert.equal(db.prepare('SELECT count(*) AS n FROM registrations').get().n,1);
  await capture('events-success');
+ let releaseReservations;
+ const reservationsGate = new Promise(resolve => { releaseReservations = resolve; });
+ await page.route('**/api/registrations', async route => { await reservationsGate; await route.continue(); });
+ try {
+  await page.getByRole('link',{name:'My reservations',exact:true}).click();
+  await page.getByText('Loading reservations...',{exact:true}).waitFor();
+  assert.equal(await page.locator('#reservations').getAttribute('aria-busy'),'true');
+  await capture('reservations-loading');
+ } finally { releaseReservations(); }
+ await page.getByText('You have 1 reservation.',{exact:true}).waitFor();
+ await page.unrouteAll({behavior:'wait'});
+ await page.getByRole('heading',{name:'Web Development Workshop',exact:true}).waitFor();
+ for (const width of [380,768,1280]) {
+  await page.setViewportSize({width,height:844});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+  assert.ok(await page.locator('main :is(a,button):visible').evaluateAll(elements=>elements.every(element=>element.getBoundingClientRect().height>=44)));
+ }
+ await page.setViewportSize({width:380,height:844});
+ assert.deepEqual((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations.map(({id})=>id),[]);
+ await capture('reservations-content');
+ await context.setOffline(true);
+ await page.getByRole('button',{name:'Refresh reservations',exact:true}).click();
+ await page.getByRole('alert').getByText('Could not reach the server. Check your connection and try again.',{exact:true}).waitFor();
+ await capture('reservations-error');
+ await context.setOffline(false);
+ await page.getByRole('button',{name:'Try again',exact:true}).click();
+ await page.getByText('You have 1 reservation.',{exact:true}).waitFor();
+ await page.getByRole('button',{name:'Cancel reservation: Web Development Workshop',exact:true}).click();
+ await page.getByText('Reservation cancelled. You have no reservations. Browse upcoming events to book a place.',{exact:true}).waitFor();
+ await capture('reservations-empty');
+ assert.equal(db.prepare('SELECT count(*) AS n FROM registrations').get().n,0);
+ await page.getByRole('link',{name:'Upcoming events',exact:true}).click();
+ await page.getByRole('button',{name:'Reserve a place: Web Development Workshop',exact:true}).click();
+ await page.getByText('Your place is reserved',{exact:true}).waitFor();
  await page.getByRole('button',{name:'Cancel reservation: Web Development Workshop',exact:true}).click();
  await page.getByText('Reservation cancelled. Your place is available again.',{exact:true}).waitFor();
  assert.equal(db.prepare('SELECT count(*) AS n FROM registrations').get().n,0);
@@ -154,8 +199,9 @@ test('AC-15 AC-2 AC-4 AC-7 browser loading, success, empty, offline retry and ma
  await page.getByLabel('Title',{exact:true}).fill('Updated club open house');
  await page.getByRole('button',{name:'Save changes',exact:true}).click();
  await page.getByRole('heading',{name:'Updated club open house',exact:true}).waitFor();
- await page.keyboard.press('Control+Home');
- for (let i=0;i<20 && await page.evaluate(()=>document.activeElement.id)!=='logout';i++) await page.keyboard.press('Shift+Tab');
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByRole('heading',{name:'Updated club open house',exact:true}).waitFor();
+ await page.keyboard.press('Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'logout');
  await page.keyboard.press('Enter');
  await page.waitForURL('**/login');

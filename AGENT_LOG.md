@@ -185,3 +185,11 @@ This is Codex's review, not a claim of student review or hand-written student te
 - Registered the Club Events OAuth client under the repository owner's GitHub account and created a dedicated key in the free-tier AI Studio project. Saved provider settings directly in the Render environment.
 - Render redeployed successfully. Public health returned 200 with the database reachable. The GitHub authorization start redirected to the registered callback flow with state and S256 PKCE.
 - A production password member loaded the live events page. Linked-account verification and a live poster suggestion require organizer account setup.
+
+## 2026-12-05 — Detailed Labs 1–4 audit
+
+- Created the third navigable screen, My reservations, and verified its loading, empty, offline, retry and cancellation states in Chromium.
+- Isolated the MCP tests from an inherited application database setting and corrected the session variable in the Gemini and VS Code configurations.
+- Ran the official structural checks, a fresh and repeated PostgreSQL migration, the full tests and both coverage gates. An isolated capacity-rule mutation broke the service and HTTP tests as expected.
+- Ran the description experiment in two fresh Codex CLI sessions using the two public MCP tools. Both completed a real lecture lookup. The first two attempts selected the correct tool and stopped at its approval gate. Usage is logged for all four runs.
+- Confirmed the historical CI gate failures and scanned Git history for provider-token and credential patterns. Updated the audit with the live checks that still require a browser session.

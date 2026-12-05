@@ -40,13 +40,14 @@ Club events.
 | `register_for_event` | Reserves a place when capacity permits and rejects fully booked events | the authenticated account owner |
 
 ## UI
-The sign-in page offers password plus any configured provider. The events page shows upcoming events, reservations, and the organizer's editor and attendee controls. The organizer can draft an event manually or use the poster feature. See `docs/UI.md` for measured UI behavior.
+Three screens cover sign-in, upcoming events, and the signed-in member's reservations. The events page offers organizer editing, attendee controls, and poster drafts. The reservations page shows the member's places and supports cancellation, with loading, empty, success, and retry states. See `docs/UI.md` for measured UI behavior.
 
 ## Architecture note
 | Screen | Rendering | Why | What appears while data is on its way |
 | --- | --- | --- | --- |
 | Sign-in (`public/login.html`) | Server-served static HTML; the form submits with browser JavaScript | Authentication happens before the member-only list; no event data is needed to paint this screen | The form appears immediately; the status paragraph is the place for a sign-in result |
 | Events and reservations (`public/events.html`) | Browser-rendered list and state from `/api/events`, `/api/registrations`, and `/api/me` | The screen depends on the current member's registrations and must update after reserve/cancel without a full page load | `Loading events...` and `aria-busy=true`; failures show a readable alert and retry action |
+| My reservations (`public/reservations.html`) | Server-protected page with a browser-rendered list from `/api/registrations` | The member can review their own places and cancel without rebuilding the entire events list | `Loading reservations...`, followed by the list, an invitation to browse events, or retry guidance |
 | Organizer editor and attendee list (inside the events screen) | Browser form and on-demand REST calls from `public/event-editor.mjs` | Drafts stay on screen so the organizer can revise them before publishing. Attendees load only when requested. | Reading poster, loading attendees, saving event, or a readable error |
 | Provider linking (inside the events screen) | Server redirects from an explicit browser form submission | The identity provider owns the account selection screen. Club Events handles the callback and displays its result. | The provider handles authentication before redirecting back to the app |
 
@@ -67,6 +68,7 @@ The sign-in page offers password plus any configured provider. The events page s
 - [AC-17] A visitor submitting an incorrect password receives HTTP 401 with "Invalid email or password", no session cookie and no new session row.
 - [AC-18] A signed-in member signing out returns to sign-in; the old session no longer grants access to the events API (HTTP 401).
 - [AC-19] Only the creating organizer can edit or delete an event or view its attendee emails. Capacity cannot be reduced below confirmed reservations.
+- [AC-20] A signed-in member can open My reservations, find and cancel a place they reserved, and see an explanation when they have no reservations. Signed-out users are redirected to sign-in.
 
 ### Slice 2: event reservations
 - [AC-12] A duplicate reservation returns 409 without creating a second row.
@@ -101,6 +103,7 @@ The sign-in page offers password plus any configured provider. The events page s
 | AC-16 | `test/poster.test.mjs`: valid/nonsense/no-answer/timeout/fake HTTP provider |
 | AC-17 | `test/slice1.test.mjs`: incorrect password refuses a session |
 | AC-18 | `test/slice1.test.mjs`: sign-out revokes the session |
+| AC-20 | `test/slice1.test.mjs`, `browser-tests/ui.test.browser.mjs`: session gate, four screen states and an owner cancellation |
 
 ## Spec vs result
 - Slice 1 and slice 2 implemented criteria pass local automated verification; see `docs/exercise-3-evidence.md` for commands and limitations.

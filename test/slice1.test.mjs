@@ -87,6 +87,19 @@ test('AC-18 sign out deletes the session', async () => {
   assert.equal(afterLogout.status, 401);
 });
 
+test('AC-20 the reservations screen requires a session and uses the member reservations API', async () => {
+  const anonymous = await fetch(`${base}/reservations`, { redirect: 'manual' });
+  assert.equal(anonymous.status, 302);
+  assert.equal(anonymous.headers.get('location'), '/login');
+  const headers = { Cookie: await login() };
+  const page = await fetch(`${base}/reservations`, { headers });
+  assert.equal(page.status, 200);
+  assert.match(await page.text(), /<h1>My reservations<\/h1>/);
+  const reservations = await fetch(`${base}/api/registrations`, { headers });
+  assert.equal(reservations.status, 200);
+  assert.deepEqual((await reservations.json()).registrations, []);
+});
+
 test('authentication handles invalid inputs, missing cookies and secure forwarding', async () => {
   const { authenticate, readSessionToken, currentUser, endSession, sessionCookie, clearSessionCookie } = await import('../src/services/auth.mjs');
   assert.equal(await authenticate(db, null, 'not-correct'), null);

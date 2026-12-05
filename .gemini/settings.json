@@ -6,7 +6,7 @@
     "my-project": {
       "command": "node",
       "args": ["mcp-server/server.js"],
-      "env": { "MCP_TOKEN": "$MCP_TOKEN" }
+      "env": { "CLUB_SESSION_TOKEN": "$CLUB_SESSION_TOKEN" }
     }
   }
 }

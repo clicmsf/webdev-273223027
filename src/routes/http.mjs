@@ -15,7 +15,10 @@ const publicDir = fileURLToPath(new URL('../../public/', import.meta.url));
 const pages = {
   '/login': ['login.html', 'text/html; charset=utf-8'],
   '/events': ['events.html', 'text/html; charset=utf-8'],
+  '/reservations': ['reservations.html', 'text/html; charset=utf-8'],
   '/events-client.mjs': ['events-client.mjs', 'text/javascript; charset=utf-8'],
+  '/reservations-client.mjs': ['reservations-client.mjs', 'text/javascript; charset=utf-8'],
+  '/session-client.mjs': ['session-client.mjs', 'text/javascript; charset=utf-8'],
   '/event-editor.mjs': ['event-editor.mjs', 'text/javascript; charset=utf-8'],
   '/app.js': ['app.js', 'text/javascript; charset=utf-8'],
   '/styles.css': ['styles.css', 'text/css; charset=utf-8'],
@@ -93,9 +96,9 @@ export function createApp(db, {
         if (user) return redirect(res, '/events');
         return await sendPage(res, '/login', providers);
       }
-      if (req.method === 'GET' && route === '/events') {
+      if (req.method === 'GET' && (route === '/events' || route === '/reservations')) {
         if (!user) return redirect(res, '/login');
-        return await sendPage(res, '/events', providers);
+        return await sendPage(res, route, providers);
       }
       if (req.method === 'GET' && Object.hasOwn(pages, route)) return await sendPage(res, route);
       const providerRoute = route.match(/^\/api\/auth\/(google|github)(?:\/(link|callback))?$/);

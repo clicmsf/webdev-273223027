@@ -6,6 +6,10 @@
 | 2026-12-05 | Codex Exercises 1–4 audit and implementation | Unavailable | Unavailable | N/A | Unavailable |
 | 2026-12-05 | Codex release and public Render verification | Unavailable | Unavailable | N/A | Unavailable |
 | 2026-12-05 | Codex production OAuth and Gemini configuration | Unavailable | Unavailable | N/A | Unavailable |
+| 2026-12-05 | Codex CLI MCP experiment, precise description, initial approval refusal | 48,643 (44,288 cached) | 153 | N/A | Unavailable |
+| 2026-12-05 | Codex CLI MCP experiment, vague description, initial approval refusal | 45,747 (42,368 cached) | 148 | N/A | Unavailable |
+| 2026-12-05 | Codex CLI MCP experiment, precise description, successful tool call | 45,395 (39,424 cached) | 133 | N/A | Unavailable |
+| 2026-12-05 | Codex CLI MCP experiment, vague description, successful tool call | 45,351 (36,864 cached) | 133 | N/A | Unavailable |
 
 | 2026-11-10 | Codex autonomous Exercise 3 session | Unavailable | Unavailable | N/A | Unavailable |
 

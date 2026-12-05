@@ -26,7 +26,7 @@ test('Exercise 1: malformed messages return protocol errors and the same server 
   request(11,'tools/call',{name:'find_lecture',arguments:{number:5}})
  ];
  const result=spawnSync(process.execPath,['mcp-server/server.js'],{
-  env:{...process.env,DB_PATH:':memory:',CLUB_SESSION_TOKEN:''},encoding:'utf8',timeout:5000,
+  env:{...process.env,DATABASE_URL:'',DB_PATH:':memory:',CLUB_SESSION_TOKEN:''},encoding:'utf8',timeout:5000,
   input:messages.map(m=>typeof m==='string'?m:JSON.stringify(m)).join('\n')+'\n'
  });
  assert.equal(result.error,undefined);
@@ -49,7 +49,7 @@ test('AC-8 MCP uses shared capacity rule and validates session identity',async t
  const session=await authenticate(db,'student@example.test','test-only-password');
  t.after(()=>{db.close();rmSync(folder,{recursive:true,force:true});});
  async function client(token) {
-  const child=spawn(process.execPath,['mcp-server/server.js'],{env:{...process.env,DB_PATH:filename,CLUB_SESSION_TOKEN:token},stdio:['pipe','pipe','pipe']});
+  const child=spawn(process.execPath,['mcp-server/server.js'],{env:{...process.env,DATABASE_URL:'',DB_PATH:filename,CLUB_SESSION_TOKEN:token},stdio:['pipe','pipe','pipe']});
   const lines=createInterface({input:child.stdout});let next=0;const pending=new Map();
   lines.on('line',line=>{const r=JSON.parse(line);pending.get(r.id)?.(r);pending.delete(r.id);});
   const request=(method,params={})=>new Promise(resolve=>{const id=++next;pending.set(id,resolve);child.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');});

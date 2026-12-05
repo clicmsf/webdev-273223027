@@ -11,10 +11,12 @@ shows a readable error with retry if a request fails.
 anonymous caller with 401, decodes JSON and calls `reservePlace(db,user.id,eventId)`
 in `src/services/registrations.mjs`. The route holds no capacity/ownership rule.
 The service checks identifiers, event existence/date, duplicate membership and
-capacity. It uses `transaction()` in `src/data/db.mjs`: BEGIN IMMEDIATE encloses the
-check and insert, so another database connection cannot claim that final place
-between them. All SQL lives in that data module. `migrations/002_registrations.sql`
-adds foreign keys and uniqueness for member/event pairs.
+capacity. It uses `transaction()` in `src/data/db.mjs`. On PostgreSQL, the
+transaction locks the event row with `SELECT … FOR UPDATE` before counting and
+inserting. SQLite fixtures use `BEGIN IMMEDIATE` around the same service logic.
+Both prevent two requests from claiming the final place. SQL lives in the data
+layer. The SQLite and PostgreSQL migrations enforce foreign keys and one
+registration per member and event.
 
 The service returns a registration object `{id,user_id,event_id,created_at}`.
 The route wraps it as `{registration}` with 201. Domain failures carry stable names
