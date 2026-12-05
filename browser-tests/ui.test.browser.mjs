@@ -33,6 +33,11 @@ test('AC-15 AC-2 AC-4 AC-7 AC-17 AC-20 browser loading, success, empty, offline 
  const capture=(name)=>page.screenshot({path:resolve(evidence,`${name}.png`),fullPage:true});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(base+'/login');
+ for (const width of [380, 768, 1280]) {
+  await page.setViewportSize({width,height:844});
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+ }
+ await page.setViewportSize({width:380,height:844});
  assert.equal(await page.locator('#email').evaluate(input=>input.validity.valueMissing),true);
  await page.keyboard.press('Tab');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'email');
@@ -50,7 +55,18 @@ test('AC-15 AC-2 AC-4 AC-7 AC-17 AC-20 browser loading, success, empty, offline 
  } finally { releaseLogin(); }
  await page.getByText('Invalid email or password',{exact:true}).waitFor();
  await page.unrouteAll({behavior:'wait'});
+ await page.route('**/api/login', route => route.fulfill({
+  status: 502,
+  contentType: 'text/html',
+  body: '<html><body>Bad Gateway</body></html>',
+ }));
+ const signInButton = page.getByRole('button', {name:'Sign in', exact:true});
+ await signInButton.click();
+ await page.waitForFunction(() => !document.querySelector('#login-form button').disabled);
+ assert.equal(await page.locator('#message').textContent(), 'Sign-in failed. Try again.');
+ await page.unrouteAll({behavior:'wait'});
  await page.locator('#password').fill('');
+ await page.locator('#password').focus();
  await page.keyboard.type('test-only-password');
  assert.deepEqual((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze()).violations.map(({id})=>id),[]);
  await page.keyboard.press('Enter');await page.waitForURL('**/events');

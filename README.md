@@ -26,7 +26,9 @@ Run `npm test` and `npm run coverage`. Set `TEST_DATABASE_URL` to a disposable d
 | 1 · MCP | Handshake, both lecture tools, error handling, recovery, start command, protocol transcript, self-check and real Codex CLI description experiment. | Demonstrate MCP tool discovery and the experiment to the course assistant. |
 | 2 · Spec and first slice | Project scope, spec, environment template, database-backed sign-in and protected event list, and spec-versus-result note. | Demonstrate the first slice in the Codespace and review the criteria with the course assistant. |
 | 3 · Complete feature | Reservation rules, PostgreSQL migrations, owner checks, shared services for HTTP and MCP, model fallback and validation, UI states, test coverage and traceability. | Walk through your plan, two-account check, diff, and architecture in your own words for the course assistant. |
-| 4 · Deployment and readiness | Existing public deployment health, Dockerfile, CI gates, UI evidence, both provider implementations, model behavior and fallback, and nine-section readiness report. | Verify this revision on Render, complete one live provider callback and model call, and collect the authenticated deployment evidence listed in the [readiness report](READINESS.md). Show the course assistant. |
+| 4 · Deployment and readiness | Public deployment, Dockerfile, CI gates, UI evidence, live GitHub and Google sign-in, and a live poster draft. The [readiness report](READINESS.md) records the release evidence and the remaining authenticated waterfall gap. | Show the course assistant. |
+
+For Exercise 5, use the [peer review checklist](docs/lab-5-checklist.md) and the [defence practice sheet](docs/defence-practice.md). The [project audit](docs/project-audit.md) maps the course requirements to the existing evidence.
 
 [Detailed Labs 1–4 audit](docs/LABS_1_4_AUDIT.md)
 

@@ -193,3 +193,15 @@ This is Codex's review, not a claim of student review or hand-written student te
 - Ran the official structural checks, a fresh and repeated PostgreSQL migration, the full tests and both coverage gates. An isolated capacity-rule mutation broke the service and HTTP tests as expected.
 - Ran the description experiment in two fresh Codex CLI sessions using the two public MCP tools. Both completed a real lecture lookup. The first two attempts selected the correct tool and stopped at its approval gate. Usage is logged for all four runs.
 - Confirmed the historical CI gate failures and scanned Git history for provider-token and credential patterns. Updated the audit with the live checks that still require a browser session.
+
+## 2026-12-05 — Exercise 5 planning
+
+- Read the exercise and project briefs and checked the Club Events baseline. Identified the missing peer review and test-first history, and confirmed that the defence file still had its template prompts.
+- The student confirmed topic registration, approved pushes to this repository and reported that the incoming peer review was still pending. The peer links were left unopened.
+
+## 2026-12-05 — Exercise 5 preparation and project audit
+
+- Compared all course project requirements with the code, tests and recorded release evidence. Updated the README and added the project audit, peer review checklist and defence practice sheet.
+- Reproduced the sign-in parser error using an HTML gateway response in the isolated browser test. The regression passed after adding a readable retry message. Checked sign-in layout at the three required widths.
+- Ran 26 application tests against disposable fixtures with PostgreSQL enabled, both coverage gates, the browser suite, MCP conformance and the Exercises 2 and 3 checks. The Lab 5 checker remains incomplete and its defence heuristic accepts the template.
+- Prepared an empty local review template. The student supplies the findings, verdicts and defence answers. No live checks or peer review sessions ran during this preparation.

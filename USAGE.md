@@ -10,6 +10,8 @@
 | 2026-12-05 | Codex CLI MCP experiment, vague description, initial approval refusal | 45,747 (42,368 cached) | 148 | N/A | Unavailable |
 | 2026-12-05 | Codex CLI MCP experiment, precise description, successful tool call | 45,395 (39,424 cached) | 133 | N/A | Unavailable |
 | 2026-12-05 | Codex CLI MCP experiment, vague description, successful tool call | 45,351 (36,864 cached) | 133 | N/A | Unavailable |
+| 2026-12-05 | Codex Lab 5 planning and baseline verification | Unavailable | Unavailable | N/A | Unavailable |
+| 2026-12-05 | Codex Lab 5 preparation and coursework audit | Unavailable | Unavailable | N/A | Unavailable |
 
 | 2026-11-10 | Codex autonomous Exercise 3 session | Unavailable | Unavailable | N/A | Unavailable |
 

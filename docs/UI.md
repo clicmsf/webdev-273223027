@@ -7,7 +7,7 @@ The evidence below comes from the isolated Club Events browser suite. The suite 
 - [x] **One spacing scale and one type scale.**
   - how I checked: Inspected the shared color, type, spacing and radius custom properties in [styles.css](../public/styles.css) and the sign-in, events and reservations screens that use them.
 - [x] **Responsive at 380, 768 and 1280 pixels wide.**
-  - how I checked: In Playwright, changed the events and reservations screens to each required width and measured that document scroll width stayed within the viewport.
+  - how I checked: In Playwright, changed the sign-in, events and reservations screens to each required width and measured that document scroll width stayed within the viewport.
 - [x] **Nothing jumps while the page loads.**
   - how I checked: Chromium's Layout Instability API measured 0.035 cumulative layout shift during a throttled events-page reload at 380 pixels, under the browser test's 0.10 budget.
 
@@ -18,7 +18,7 @@ The evidence below comes from the isolated Club Events browser suite. The suite 
 - [x] **Empty.**
   - how I checked: Verified blank sign-in fields, cancelled the last reservation and saw guidance to browse events, then cleared the isolated event table and verified its empty prompt.
 - [x] **Error.**
-  - how I checked: Verified the wrong-password message, the full-event conflict and offline errors on both listing screens. Both offered a retry and recovered after restoring the connection.
+  - how I checked: Verified the wrong-password message, the retry message for an HTML gateway error during sign-in, the full-event conflict and offline errors on both listing screens. Both listing screens offered a retry and recovered after restoring the connection.
 - [x] **Success.**
   - how I checked: Signed in, reserved a place, and cancelled it from both the events and reservations screens. The status text and database rows changed together. Also published and edited an event through the organizer form.
 
