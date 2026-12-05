@@ -12,6 +12,8 @@ On 5 December 2026, the organizer, provider sign-in and poster changes were rele
 
 The GitHub OAuth client and a dedicated free-tier Gemini key were configured in Render later that day. Render deployed the updated environment successfully. The login page showed the GitHub option, and an existing password member signed in and loaded two upcoming events. [Render deployment](https://dashboard.render.com/web/srv-dc4q30p5efls73aa9nrg/deploys/dep-dc9ujtavcj2c73cts2gg)
 
+The Labs 1–4 audit release `1c1e2cb` added the separate My reservations screen. How I checked: [GitHub CI](https://github.com/clicmsf/webdev-273223027/actions/runs/47513205176) succeeded, Render marked the release live, the served browser modules matched the commit byte for byte, and a signed-out request to `/reservations` redirected to login. [Audited Render release](https://dashboard.render.com/web/srv-dc4q30p5efls73aa9nrg/deploys/dep-dc9v32c0916s73d1vai0)
+
 ## 2. Environment variables
 
 | Name | Purpose | Where the value comes from | Secret? | Current state |
@@ -38,13 +40,13 @@ How I checked: ran `npm test` (20/20), `npm run coverage`, and the missing-varia
 
 ## 4. Four states of one screen
 
-The updated events screen reports loading before data arrives, explains when the list is empty, presents a retry after connection failure, and confirms a reservation or cancellation inline. The organizer editor also reports model progress, failure, and success.
+The events and My reservations screens report loading, explain empty lists, offer retry after connection failure, and confirm reservation changes inline. Sign-in has a blank form, progress, readable errors, and a redirect after success. The organizer editor also reports model progress, failure and success.
 
 How I checked: Ran an isolated Chromium browser suite with a disposable database. See [the UI checklist and captures](docs/UI.md). The earlier live reservation after a redeploy remains the production persistence evidence.
 
 ## 5. Request waterfall
 
-A local Chromium reload at 380 pixels, with cache disabled and 150 ms emulated latency, recorded seven app requests and a 787 ms finish. The document initiated the style and script loads. The event editor module loaded before the browser started the three API calls in parallel. The last response was `/api/me`.
+A local Chromium reload at 380 pixels, with cache disabled and 150 ms emulated latency, recorded eight app requests and a 778 ms finish. The document initiated the style and script loads. The event editor and shared session client modules loaded before the browser started the three API calls in parallel. The last response was `/api/me`.
 
 How I checked: Captured the DevTools Protocol network events in Playwright. [Raw timing evidence](docs/ui/waterfall.json). The authenticated Render waterfall still needs a live measurement after this revision deploys.
 
@@ -58,8 +60,8 @@ How I checked: reviewed the broad and sharp searches from the prior session, ins
 
 ## 7. Known gaps, ranked by risk
 
-1. **Live GitHub sign-in still needs a linked-account callback.** The GitHub client is configured. Linking requires a local account with the same verified email as GitHub.
-   How I checked: The live login showed the GitHub button. Starting sign-in returned an HTTPS redirect to GitHub with the registered callback, state, S256 PKCE, and a secure flow cookie. The local suite verified linking and same-account sessions with provider fixtures.
+1. **Live provider sign-in still needs linked-account verification.** The GitHub client is configured and the matching organizer account exists in Neon. Google sign-in is implemented in the app, and its Google Cloud consent wizard is waiting for the account holder to accept the User Data Policy before client credentials can be issued.
+   How I checked: The live login showed the GitHub button. Starting sign-in returned an HTTPS redirect to GitHub with the registered callback, state, S256 PKCE and a secure flow cookie. The local suite verified linking and same-account sessions with both provider fixtures.
 2. **The real model call remains unverified.** The dedicated Gemini key is saved in Render. End-to-end verification requires signing into Club Events as an organizer and submitting a test poster.
    How I checked: Verified the key's free-tier project in AI Studio and the completed redeploy in Render. The fake-client and browser tests cover model output, missing keys, provider failure and timeout.
 3. **Live second-account and UI evidence need a retest on the updated deployment.** The ownership rules, keyboard flow, screen states and network waterfall were checked locally. The previous deploy's live failure responses, rollback and persistence observations remain recorded above.
