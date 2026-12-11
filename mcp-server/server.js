@@ -164,7 +164,7 @@ async function handle(msg) {
       try {
         const user=await currentUser(db,{headers:{cookie:'club_session='+(process.env.CLUB_SESSION_TOKEN || '')}});
         if (!user) return textResult(msg.id,JSON.stringify({error:'Unauthenticated',status:401,message:'Sign in first'}),true);
-        const result=name==='upcoming_events'?await listUpcomingEvents(db):name==='my_registrations'?await myRegistrations(db,user.id):await reservePlace(db,user.id,args.eventId);
+        const result=name==='upcoming_events'?await listUpcomingEvents(db,user):name==='my_registrations'?await myRegistrations(db,user.id):await reservePlace(db,user.id,args.eventId);
         return textResult(msg.id,JSON.stringify(result));
       } catch(error) {
         return textResult(msg.id,JSON.stringify({error:error.name,status:error.status || 500,message:error.status?error.message:'Tool failed'}),true);
