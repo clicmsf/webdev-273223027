@@ -69,7 +69,12 @@ async function load(success='') {
   render();
   message.textContent=success || (state.events.length?`${state.events.length} upcoming events. Choose an event to reserve a place.`:'No upcoming events yet. Check back soon or refresh to look for new activities.');
   refresh.textContent='Refresh events';
- } catch(error) {message.textContent='Events could not be refreshed.';showError(error);}
+ } catch(error) {
+  state.events=[];state.registrations=[];
+  document.querySelector('#poster-panel').hidden=true;
+  render();
+  message.textContent='Events could not be refreshed.';showError(error);
+ }
  finally {busy(false);}
 }
 refresh.addEventListener('click',()=>load());
