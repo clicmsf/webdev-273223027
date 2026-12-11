@@ -1,3 +1,5 @@
+import { request } from './session-client.mjs';
+
 const form = document.querySelector('#login-form');
 const message = document.querySelector('#message');
 const providerResult = new URLSearchParams(location.search).get('provider');
@@ -20,15 +22,10 @@ if (form) {
     const button = form.querySelector('button');
     button.disabled = true;
     try {
-      const response = await fetch('/api/login', { method: 'POST', credentials: 'same-origin',
+      await request('/api/login', { redirectOnUnauthorized: false, method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: document.querySelector('#email').value,
           password: document.querySelector('#password').value }) });
-      if (!response.ok) {
-        const result = await response.json().catch(() => null);
-        const errorMessage = typeof result?.error === 'string' && result.error.trim();
-        throw new Error(errorMessage || 'Sign-in failed. Try again.');
-      }
       window.location.assign('/events');
     } catch (error) {
       message.textContent = error instanceof TypeError ? 'Could not reach the server. Try again.' : error.message;
