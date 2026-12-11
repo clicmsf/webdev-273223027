@@ -5,7 +5,7 @@ import { createInterface } from 'node:readline';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { openDatabase, upsertDemoUser } from '../src/data/db.mjs';
+import { createLocalAccount, findUserByEmail, openDatabase, upsertDemoUser } from '../src/data/db.mjs';
 import { authenticate } from '../src/services/auth.mjs';
 
 test('Exercise 1: malformed messages return protocol errors and the same server keeps running', () => {
@@ -72,6 +72,16 @@ test('AC-8 MCP uses shared capacity rule and validates session identity',async t
   db.prepare('UPDATE events SET capacity=1 WHERE id=2').run();
   const full=await call('register_for_event',{eventId:2}); assert.equal(JSON.parse(full.result.content[0].text).error,'EventFull');
   assert.equal(db.prepare('SELECT count(*) AS n FROM registrations WHERE event_id=2').get().n,1);
+  await createLocalAccount(db,'organizer@example.test','test-only-password','organizer');
+  const organizer=await findUserByEmail(db,'organizer@example.test');
+  db.prepare('UPDATE events SET organizer_id=? WHERE id=1').run(organizer.id);
+  const organizerSession=await authenticate(db,'organizer@example.test','test-only-password');
+  const organizerClient=await client(organizerSession.token);
+  try {
+   const events=JSON.parse((await organizerClient.request('tools/call',{name:'upcoming_events',arguments:{}})).result.content[0].text);
+   assert.equal(events.find(event=>event.id===1).can_manage,true);
+   assert.equal(events.find(event=>event.id===2).can_manage,false);
+  } finally {await organizerClient.close();}
  } finally {await c.close();}
  const anonymous=await client('invalid');
  try {const r=await anonymous.request('tools/call',{name:'my_registrations'});assert.equal(JSON.parse(r.result.content[0].text).status,401);}
