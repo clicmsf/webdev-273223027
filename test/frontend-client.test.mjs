@@ -78,3 +78,23 @@ test('R2: a timed out event request releases the loading controls', { timeout: 1
     globalThis.fetch = originalFetch;
   }
 });
+
+test('R7: a failed refresh removes stale event controls', async () => {
+  let eventReads = 0;
+  const request = async (path) => {
+    if (path === '/api/events') {
+      eventReads += 1;
+      if (eventReads > 1) throw new Error('Temporary refresh failure');
+      return { events: [{ id: 1, date: new Date(Date.now() + 86_400_000).toISOString(),
+        title: 'Test event', club: 'Test club', location: 'Online', free_places: 1 }] };
+    }
+    if (path === '/api/registrations') return { registrations: [] };
+    if (path === '/api/me') return { user: { role: 'member' } };
+    throw new Error(`Unexpected request: ${path}`);
+  };
+  const ui = mountEventsClient(request);
+  await delay(0);
+  assert.equal(ui['#events'].children.length, 1);
+  await ui.refreshEvents();
+  assert.equal(ui['#events'].children.length, 0);
+});
