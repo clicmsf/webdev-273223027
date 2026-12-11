@@ -1,6 +1,10 @@
 export async function request(path, options = {}) {
- const { redirectOnUnauthorized = true, ...fetchOptions } = options;
- const response = await fetch(path, { credentials: 'same-origin', ...fetchOptions });
+ const { redirectOnUnauthorized = true, timeoutMs = 15_000, signal, ...fetchOptions } = options;
+ const response = await fetch(path, {
+  credentials: 'same-origin',
+  ...fetchOptions,
+  signal: signal ?? AbortSignal.timeout(timeoutMs),
+ });
  if (response.status === 401 && redirectOnUnauthorized) {
   window.location.assign('/login');
   throw new Error('Please sign in again.');
