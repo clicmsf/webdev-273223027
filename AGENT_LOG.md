@@ -240,3 +240,14 @@ This is Codex's review, not a claim of student review or hand-written student te
 - Defence: rewrote the notes from the code and recorded checks. At the student's request, chose the last-place PostgreSQL booking transaction for rehearsal. The student still needs to put the explanations in their own words for the course.
 - Peer UI: ran five existing browser-script tests on `0927b48`, plus headless Chromium checks of page titles/language, responsive widths and form labels using mocked responses. All five tests and all three browser checks passed. This follow-up made no requests to the peer's live deployment.
 - Usage: the recorded first-pass input and output totals were unavailable. Kept the second pass's recorded counts. The student will send the drafted handoff message.
+
+## 2026-12-12 — Incoming peer review and first four fixes
+
+- The review of Club Events identified R1, R2, R4 and R7 as confirmed. The `ex5-peer-review-replies` branch records a separate failing test and passing application fix for each. The original sessions' token or credit totals were unavailable.
+
+## 2026-12-13 — Independent Exercise 5 audit and completion
+
+- Checked the outgoing and incoming reviews against GitHub source and CI and ran the course checker on both branches. The audit found the four fixes on the branch and the missing replies on both branches.
+- Recorded the replies, added test-first fixes for the JSON media type and MCP request recovery, and preserved the existing sign-in retry message through the shared client.
+- Ran the official checker (16/16), all 31 Club Events tests against disposable PostgreSQL 17, both coverage gates and the isolated Chromium UI suite. Rechecked Club Calendar with the same disposable database: the pinned review revision passed all 57 tests and the peer's final revision passed all 63.
+- The student confirmed the peer Codespace walkthrough, cleanup and their signed-in checks. They said they will complete the defence wording later. Historic first-pass token totals were still unavailable.

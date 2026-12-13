@@ -53,8 +53,20 @@ A Codex follow-up used headless Chromium and mocked API responses on the same pi
 
 Five existing browser-script tests also passed. They cover separate create and edit titles, loading notices, calendar empty/error/retry states, readable sign-in refusal, and manual entry after poster assistance fails. [Peer UI checklist](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/docs/UI.md) · [Peer browser-script tests](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/test/web.test.js)
 
-The recorded disposable app run used Node and PostgreSQL locally. A student-run review in the peer's Docker Codespace, the student's own manual pass and verdicts, and Codespace cleanup if applicable still need confirmation. The review link is ready for the student to send.
+The recorded disposable app run used Node and PostgreSQL locally. On 13 December 2026, the student confirmed completing the peer Codespace walkthrough, manual checks and Codespace cleanup. Club Calendar published replies to all seven findings. [Peer replies](https://github.com/AGH2084/webdev-273223001/blob/a5391e83be8a448dfab1e68ebc726d4395558dd6/REVIEW.md#replies-to-the-review-of-my-project)
 
 ## Replies to the review of my project
 
-No review of Club Events was available at the time of this update. No reply or fix is attributed to the peer.
+The IDs below are the peer's findings about Club Events at `233d5f0`. [Incoming review](https://github.com/AGH2084/webdev-273223001/blob/a5391e83be8a448dfab1e68ebc726d4395558dd6/REVIEW.md)
+
+| Peer ID | Reply | Evidence |
+| --- | --- | --- |
+| R1 | Fixed in [`fa452b9`](https://github.com/clicmsf/webdev-273223027/commit/fa452b948). | Password sign-in uses the shared request client and keeps the failed-password response on the form. The browser follow-up preserves the retry message for gateway errors in [`e081557`](https://github.com/clicmsf/webdev-273223027/commit/e081557400a56eb842c0797d0d3672d185da8049). |
+| R2 | Fixed in [`10b5899`](https://github.com/clicmsf/webdev-273223027/commit/10b5899df). | The shared client applies a 15-second deadline by default. The stalled-request regression checks that loading ends and retry is available. |
+| R3 | Disputed. | The [reservation service](src/services/registrations.mjs#L20-L28) checks the authenticated user's ownership before deletion. The [HTTP test](test/reservations-api.test.mjs#L22-L27) expects 403 and checks that the original reservation remains. |
+| R4 | Fixed in [`35a6be1`](https://github.com/clicmsf/webdev-273223027/commit/35a6be1dd). | MCP passes the authenticated caller to the same event-list service as HTTP. The regression checks both the organizer's own event and an event they cannot manage. |
+| R5 | Fixed in [`1d7187a`](https://github.com/clicmsf/webdev-273223027/commit/1d7187ac81724fd8ed01d81f3a971c5af8e364c8). | The JSON reader now requires `application/json`, permits media-type parameters, and returns 415 for other types. The regression verifies the HTTP contract in an isolated app. |
+| R6 | Fixed in [`3c9e0e7`](https://github.com/clicmsf/webdev-273223027/commit/3c9e0e7bd36312da711643d2722424975695b207). | A synthetic handler failure returns a JSON-RPC internal error and the next request still succeeds. The database closes when the stdio loop exits. |
+| R7 | Fixed in [`ad3191e`](https://github.com/clicmsf/webdev-273223027/commit/ad3191eb2). | An unsuccessful refresh clears the stale event and reservation controls. The regression first loads an event, then confirms its controls are removed after the refresh fails. |
+
+The test and fix commits are paired in Git history. CI records the intended failures and the subsequent passing runs. [Exercise 5 CI history](https://github.com/clicmsf/webdev-273223027/actions/workflows/ci.yml?query=branch%3Aex5-peer-review-replies)

@@ -19,6 +19,8 @@
 | 2026-12-05 | Lab 5 pass B · Codex CLI independent interface pass | 21,317 (12,288 cached) | 355 | N/A | Unavailable |
 | 2026-12-05 | Defence answers and verification | Unavailable | Unavailable | N/A | Unavailable |
 | 2026-12-05 | Codex Lab 5 completion audit and documentation follow-up | Unavailable | Unavailable | N/A | Unavailable |
+| 2026-12-12 | Incoming peer review fixes for R1, R2, R4 and R7 | Unavailable | Unavailable | Unavailable | Unavailable |
+| 2026-12-13 | Codex independent Exercise 5 audit and completion | Unavailable | Unavailable | N/A | Unavailable |
 | 2026-11-10 | Codex autonomous Exercise 3 session | Unavailable | Unavailable | N/A | Unavailable |
 | 2026-11-10 | Codex Exercise 1–2 repair and verification session | Unavailable | Unavailable | N/A | Unavailable |
 | 2026-11-27 | Codex Exercise 4 deployment and readiness session | Unavailable | Unavailable | N/A | Unavailable |
