@@ -32,9 +32,19 @@ function redirect(res, destination, headers = {}) {
   res.writeHead(302, { Location: destination, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', ...headers });
   res.end();
 }
-class RequestError extends Error {}
+class RequestError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
+}
 
 async function bodyAsJson(req, limit = 8192) {
+  const mediaType = req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase();
+  if (mediaType !== 'application/json') {
+    req.resume();
+    throw new RequestError('Send the request body as application/json.', 415);
+  }
   let bytes = 0;
   const chunks = [];
   for await (const chunk of req.iterator({ destroyOnReturn: false })) {
@@ -181,9 +191,9 @@ export function createApp(db, {
       return json(res, 404, { error: 'Not found' });
     } catch (error) {
       if (error instanceof RegistrationError) return json(res,error.status,{error:error.name,message:error.message});
-      console.error('Request failed:', error.stack);
       if (res.headersSent) return res.end();
-      if (error instanceof RequestError) return json(res, 400, { error: error.message });
+      if (error instanceof RequestError) return json(res, error.status, { error: error.message });
+      console.error('Request failed:', error.stack);
       return json(res, 500, { error: 'Something went wrong on our side.' });
     }
   });
