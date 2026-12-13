@@ -53,6 +53,8 @@ A Codex follow-up used headless Chromium and mocked API responses on the same pi
 
 Five existing browser-script tests also passed. They cover separate create and edit titles, loading notices, calendar empty/error/retry states, readable sign-in refusal, and manual entry after poster assistance fails. [Peer UI checklist](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/docs/UI.md) · [Peer browser-script tests](https://github.com/AGH2084/webdev-273223001/blob/0927b485db3749161f6ce63ecce1cfc476674b6d/test/web.test.js)
 
+On 13 December 2026, an isolated Chromium rerun passed the three checklist items above with the application running and signed in on both the pinned review revision and the peer's final revision. Each run also signed in, reserved a place and cancelled that same reservation. A separate public visit reached the live Club Calendar sign-in page.
+
 The recorded disposable app run used Node and PostgreSQL locally. On 13 December 2026, the student confirmed completing the peer Codespace walkthrough, manual checks and Codespace cleanup. Club Calendar published replies to all seven findings. [Peer replies](https://github.com/AGH2084/webdev-273223001/blob/a5391e83be8a448dfab1e68ebc726d4395558dd6/REVIEW.md#replies-to-the-review-of-my-project)
 
 ## Replies to the review of my project
@@ -70,3 +72,7 @@ The IDs below are the peer's findings about Club Events at `233d5f0`. [Incoming 
 | R7 | Fixed in [`ad3191e`](https://github.com/clicmsf/webdev-273223027/commit/ad3191eb2). | An unsuccessful refresh clears the stale event and reservation controls. The regression first loads an event, then confirms its controls are removed after the refresh fails. |
 
 The test and fix commits are paired in Git history. CI records the intended failures and the subsequent passing runs. [Exercise 5 CI history](https://github.com/clicmsf/webdev-273223027/actions/workflows/ci.yml?query=branch%3Aex5-peer-review-replies)
+
+### Release verification
+
+Main commit `8521d6d` passed all four CI jobs. After deployment, the public sign-in page loaded `/app.js` as a module, which the previous build loaded as a classic script. The public health endpoint reported both the application and database healthy. The signed-in rerun used disposable accounts and data in the isolated Chromium suite. [Main CI](https://github.com/clicmsf/webdev-273223027/actions/runs/49097943386) · [Live sign-in](https://webdev-273223027.onrender.com/login) · [Live health](https://webdev-273223027.onrender.com/health)
