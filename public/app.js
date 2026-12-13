@@ -23,6 +23,7 @@ if (form) {
     button.disabled = true;
     try {
       await request('/api/login', { redirectOnUnauthorized: false, method: 'POST',
+        errorFallback: 'Sign-in failed. Try again.',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: document.querySelector('#email').value,
           password: document.querySelector('#password').value }) });
