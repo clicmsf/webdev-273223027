@@ -30,7 +30,7 @@ test('AC-1 AC-2 AC-3 AC-4 AC-12 AC-13 AC-14 real HTTP reservation lifecycle and 
  assert.equal((await req('/api/registrations','POST',a,null)).status,422);
  assert.equal((await req('/api/registrations/999','DELETE',a)).status,404);
  assert.equal((await req('/api/registrations/not-an-id','DELETE',a)).status,422);
- const bad=await fetch(base+'/api/registrations',{method:'POST',headers:{Cookie:a},body:'{'});assert.equal(bad.status,400);
+ const bad=await fetch(base+'/api/registrations',{method:'POST',headers:{Cookie:a,'Content-Type':'application/json'},body:'{'});assert.equal(bad.status,400);
  const simultaneous=await Promise.all([req('/api/registrations','POST',a,{eventId:2}),req('/api/registrations','POST',a,{eventId:2})]);
  assert.deepEqual(simultaneous.map(r=>r.status).sort(),[201,409]);
  assert.equal((await req(`/api/registrations/${registration.id}`,'DELETE',a)).status,204);
