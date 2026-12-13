@@ -253,6 +253,9 @@ const lines = readline.createInterface({
   input: process.stdin
 });
 
-await serveRequests(lines, handle, send);
-if (db.end) await db.end();
-else db.close();
+try {
+  await serveRequests(lines, handle, send);
+} finally {
+  if (db.end) await db.end();
+  else db.close();
+}

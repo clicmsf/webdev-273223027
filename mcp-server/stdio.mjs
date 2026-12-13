@@ -17,7 +17,12 @@ export async function serveRequests(lines, handle, send) {
       continue;
     }
 
-    const reply = await handle(message);
+    let reply;
+    try {
+      reply = await handle(message);
+    } catch {
+      if (message.id !== undefined) reply = protocolError(message.id, -32603, 'Internal error');
+    }
     if (reply) send(reply);
   }
 }
