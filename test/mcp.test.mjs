@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createLocalAccount, findUserByEmail, openDatabase, upsertDemoUser } from '../src/data/db.mjs';
 import { authenticate } from '../src/services/auth.mjs';
+import { serveRequests } from '../mcp-server/stdio.mjs';
 
 test('Exercise 1: malformed messages return protocol errors and the same server keeps running', () => {
  const request=(id,method,params)=>({jsonrpc:'2.0',id,method,params});
@@ -40,6 +41,22 @@ test('Exercise 1: malformed messages return protocol errors and the same server 
  assert.equal(replies.find(r=>r.id===9).result.isError,true);
  assert.equal(replies.find(r=>r.id===10).error.code,-32601);
  assert.match(replies.find(r=>r.id===11).result.content[0].text,/Lecture 5:/);
+});
+
+test('R6: one failed MCP handler leaves later requests usable', async () => {
+ const lines = [1, 2].map(id => JSON.stringify({ jsonrpc: '2.0', id, method: 'tools/list' }));
+ const replies = [];
+ async function handle(message) {
+  if (message.id === 1) throw new Error('Synthetic handler failure');
+  return { jsonrpc: '2.0', id: message.id, result: { tools: [] } };
+ }
+
+ await serveRequests(lines, handle, reply => replies.push(reply));
+
+ assert.deepEqual(replies, [
+  { jsonrpc: '2.0', id: 1, error: { code: -32603, message: 'Internal error' } },
+  { jsonrpc: '2.0', id: 2, result: { tools: [] } },
+ ]);
 });
 
 test('AC-8 MCP uses shared capacity rule and validates session identity',async t=>{
