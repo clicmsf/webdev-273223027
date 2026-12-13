@@ -7,6 +7,7 @@ import { openPostgres } from '../src/data/postgres.mjs';
 import { currentUser } from '../src/services/auth.mjs';
 import { listUpcomingEvents } from '../src/services/events.mjs';
 import { reservePlace, myRegistrations } from '../src/services/registrations.mjs';
+import { protocolError, serveRequests } from './stdio.mjs';
 const __dirname=path.dirname(fileURLToPath(import.meta.url));
 const db = process.env.DATABASE_URL ? openPostgres() : openDatabase();
 
@@ -72,18 +73,6 @@ function textResult(id, text, isError = false) {
         }
       ],
       isError: isError
-    }
-  };
-}
-
-// Create a protocol error
-function protocolError(id, code, message) {
-  return {
-    jsonrpc: '2.0',
-    id: id,
-    error: {
-      code: code,
-      message: message
     }
   };
 }
@@ -264,33 +253,6 @@ const lines = readline.createInterface({
   input: process.stdin
 });
 
-let pending = Promise.resolve();
-
-async function handleLine(line) {
-  // Never log tool arguments or session identity.
-
-  let msg;
-
-  try {
-    msg = JSON.parse(line);
-  } catch (error) {
-    send(protocolError(null, -32700, 'Parse error'));
-    return;
-  }
-
-  if (!msg || typeof msg!=='object') { send(protocolError(null,-32600,'Invalid request')); return; }
-  const reply = await handle(msg);
-
-  if (reply) {
-    send(reply);
-  }
-}
-
-lines.on('line', (line) => {
-  pending = pending.then(() => handleLine(line));
-});
-lines.on('close', async () => {
-  await pending;
-  if (db.end) await db.end();
-  else db.close();
-});
+await serveRequests(lines, handle, send);
+if (db.end) await db.end();
+else db.close();
