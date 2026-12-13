@@ -71,7 +71,7 @@ How I checked: reviewed the broad and sharp searches from the prior session, ins
 
 ## 8. Model feature
 
-The poster feature sends the selected image, its MIME type and an extraction prompt to Gemini 3.5 Flash-Lite when the organizer requests a suggestion. The app supplies no member account data. The server validates the candidate title, future timestamp and known venue before returning anything to the editor. A five-second timeout, rate limit, missing key or invalid response leaves manual entry available. The editor labels the suggestion and only an explicit publish action writes an event.
+The poster feature sends the selected image, its MIME type and an extraction prompt to Gemini 3.5 Flash-Lite when the organizer requests a suggestion. The app supplies no member account data. The server validates the title, future timestamp, known venue and explicit capacity independently. The editor fills usable fields and flags dates or venues that need review. A twelve-second timeout, rate limit, missing key or unusable response leaves manual entry available. Only an explicit publish action writes an event.
 
 Google's standard paid Gemini 3.5 Flash-Lite rates checked on 5 December 2026 were $0.30 per million input tokens for text and images and $2.50 per million output tokens including thinking. As an example, 1,000 input tokens and 100 output tokens would cost $0.00055. Actual costs depend on token usage. [Google model pricing](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite#pricing)
 

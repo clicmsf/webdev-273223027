@@ -24,8 +24,8 @@ Club events.
 ## The model feature
 - Model: Gemini 3.5 Flash-Lite, chosen for image input and short structured text output. The provider adapter lives in `src/services/poster.mjs` and tests inject a fake client.
 - Input: an organizer-uploaded event-poster image, without any member account data.
-- Output: a proposed event title, date and location that an organizer reviews before saving.
-- When it fails: on timeout, missing `GEMINI_API_KEY`, rate limiting, or invalid output, show "Automatic suggestions unavailable; enter event details manually" and preserve the current form fields. The validated draft is labelled as a Gemini suggestion. Publishing remains an explicit organizer action.
+- Output: the proposed title, start date, known venue and explicit capacity are validated independently. The editor keeps existing values for fields that need manual review and shows the original date or venue where available.
+- When it fails: on timeout, missing `GEMINI_API_KEY`, rate limiting, or wholly unusable output, keep manual entry available and preserve the current form fields. The validated draft is labelled as a Gemini suggestion. Publishing remains an explicit organizer action.
 
 ## Auth
 - Local: email and password, salted scrypt hash, and a secure random session in an HttpOnly cookie.
@@ -75,7 +75,7 @@ Three screens cover sign-in, upcoming events, and the signed-in member's reserva
 - [AC-13] Anonymous reservation and cancellation return 401; cancellation of another member's reservation returns 403 without changing it.
 - [AC-14] Missing events/registrations return 404; invalid event ids return 422; past events reject reservations with 409.
 - [AC-15] The reservation screen shows loading, actionable empty, success, and readable error/retry states.
-- [AC-16] Model suggestions use valid title/date/location only; invalid output, unavailable provider or timeout yields manual entry, and saves nothing.
+- [AC-16] Model suggestions fill only valid extracted fields. Missing or invalid fields remain editable. If nothing can be used, the provider is unavailable, or the call times out, manual entry remains available. A suggestion saves nothing.
 
 ### Slice 1: sign-in and the upcoming events list
 - [AC-9] A visitor opening `/events` without signing in is redirected with HTTP 302 to `/login`; `/api/events` returns HTTP 401 without a session.

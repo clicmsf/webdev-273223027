@@ -92,9 +92,11 @@ export function createEventEditor({ request, load }) {
       if (version !== draftVersion) return;
       posterStatus.textContent = result.message;
       if (result.suggestion) {
-        title.value = result.suggestion.title;
-        date.value = localDateTime(result.suggestion.date);
-        location.value = result.suggestion.location;
+        const suggestion = result.suggestion;
+        if (suggestion.title) title.value = suggestion.title;
+        if (suggestion.date) date.value = localDateTime(suggestion.date);
+        if (suggestion.location) location.value = suggestion.location;
+        if (suggestion.capacity !== undefined) capacity.value = suggestion.capacity;
       }
     } catch {
       if (version === draftVersion) posterStatus.textContent = 'Could not read the poster. Enter event details manually.';

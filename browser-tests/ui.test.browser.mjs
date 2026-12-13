@@ -2,7 +2,7 @@
 // Uses a new temporary browser profile; never connects to the user's live Chrome.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { suggestPoster } from '../src/services/poster.mjs';
@@ -17,10 +17,11 @@ const { AxeBuilder } = browserRequire('@axe-core/playwright');
 
 test('AC-15 AC-2 AC-4 AC-7 AC-17 AC-20 browser loading, success, empty, offline retry and manual draft',{timeout:75_000},async t=>{
  const db=openDatabase(':memory:');await upsertDemoUser(db,'test-only-password');
- let fakeModel = false;
+ let modelOutput;
+ let receivedPoster;
  const suggestion = { title:'Club open house', date:new Date(Date.now()+604800000).toISOString(), location:'Online' };
  const server=createApp(db,{google:null,poster:(user, payload)=>suggestPoster(user,payload,{
-  key: fakeModel ? 'fixture-key' : '', client: async () => suggestion,
+  key: modelOutput ? 'fixture-key' : '', client: async ({image}) => {receivedPoster=image;return modelOutput;},
  })});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  let releaseModel;
@@ -187,7 +188,8 @@ test('AC-15 AC-2 AC-4 AC-7 AC-17 AC-20 browser loading, success, empty, offline 
  await page.waitForFunction(()=>document.querySelector('#events').getAttribute('aria-busy')==='false');
  db.prepare("UPDATE users SET role='organizer' WHERE id=1").run();
  await page.getByRole('button',{name:'Refresh events',exact:true}).click();await page.locator('#poster-panel').waitFor({state:'visible'});
- await page.locator('#poster-image').setInputFiles({name:'sample.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S9sAAAAASUVORK5CYII=','base64')});
+ const posterFile = process.env.POSTER_FIXTURE_PATH;
+ await page.locator('#poster-image').setInputFiles(posterFile || {name:'sample.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/S9sAAAAASUVORK5CYII=','base64')});
  const modelGate=new Promise(r=>releaseModel=r);
  await page.route('**/api/poster-suggestions',async route=>{await modelGate;await route.continue();});
  await page.getByRole('button',{name:'Suggest event details',exact:true}).click();
@@ -200,7 +202,20 @@ test('AC-15 AC-2 AC-4 AC-7 AC-17 AC-20 browser loading, success, empty, offline 
  await capture('model-failing');
  await page.locator('#draft-title').fill('Manual event');assert.equal(await page.locator('#draft-title').inputValue(),'Manual event');
  assert.equal(db.prepare('SELECT count(*) AS n FROM events').get().n,0);
- fakeModel=true;
+ modelOutput = {title:'University Informatics Club: Coding Night',date:'2024-10-26T15:00:00.000Z',
+  dateText:'October 26, 2024, 6:00 PM – 9:00 PM',location:'Campus Lab B102',capacity:40};
+ await page.locator('#draft-date').fill('2027-01-15T20:30');
+ const enteredDate = await page.locator('#draft-date').inputValue();
+ await page.locator('#draft-location').fill('Online');
+ await page.getByRole('button',{name:'Suggest event details',exact:true}).click();
+ await page.locator('#poster-message').filter({hasText:/date has passed.*Campus Lab B102/i}).waitFor();
+ assert.equal(await page.locator('#draft-title').inputValue(),modelOutput.title);
+ assert.equal(await page.locator('#draft-capacity').inputValue(),'40');
+ assert.equal(await page.locator('#draft-date').inputValue(),enteredDate);
+ assert.equal(await page.locator('#draft-location').inputValue(),'Online');
+ if (posterFile) assert.equal(receivedPoster,readFileSync(posterFile).toString('base64'));
+ assert.equal(db.prepare('SELECT count(*) AS n FROM events').get().n,0);
+ modelOutput=suggestion;
  await page.getByRole('button',{name:'Suggest event details',exact:true}).click();
  await page.getByText('Gemini suggestion. Review the title, time and location before publishing.',{exact:true}).waitFor();
  await capture('model-suggestion');

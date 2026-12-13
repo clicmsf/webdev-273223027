@@ -76,3 +76,5 @@ The test and fix commits are paired in Git history. CI records the intended fail
 ### Release verification
 
 Main commit `8521d6d` passed all four CI jobs. After deployment, the public sign-in page loaded `/app.js` as a module, which the previous build loaded as a classic script. The public health endpoint reported both the application and database healthy. The signed-in rerun used disposable accounts and data in the isolated Chromium suite. [Main CI](https://github.com/clicmsf/webdev-273223027/actions/runs/49097943386) · [Live sign-in](https://webdev-273223027.onrender.com/login) · [Live health](https://webdev-273223027.onrender.com/health)
+
+On 13 December 2026, a signed-in organizer check on Render opened Upcoming events, My reservations and the organizer event editor.
